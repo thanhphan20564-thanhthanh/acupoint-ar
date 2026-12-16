@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Test Camera & AI iPhone</title>
+  <title>Định Vị Huyệt Đạo AR</title>
 </head>
 <body style="background:#0f172a; color:#fff; text-align:center; font-family:sans-serif; padding:12px; margin:0;">
-  <h3 style="color:#38bdf8; margin:5px 0;">ĐỊNH VỊ HUYỆT BÀN TAY</h3>
+  <h3 style="color:#38bdf8; margin:5px 0;">NHẬN DIỆN HUYỆT BÀN TAY</h3>
   <button id="btn" style="padding:14px 28px; font-size:16px; background:#22c55e; color:#000; border:none; border-radius:25px; font-weight:bold;">
     📷 BẤM MỞ CAMERA
   </button>
@@ -17,7 +17,6 @@
     <canvas id="c" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; pointer-events:none;"></canvas>
   </div>
 
-  <!-- KHỐI 1: MỞ CAMERA ĐỘC LẬP (CHẮC CHẮN CHẠY 100%) -->
   <script>
     const log = document.getElementById("log");
     const v = document.getElementById("v");
@@ -34,7 +33,7 @@
         v.srcObject = stream;
         await v.play();
         document.getElementById("btn").style.display = "none";
-        log.innerText = "2. Camera đã bật! Đang nạp AI nhận diện...";
+        log.innerText = "2. Camera đã bật! Đang nạp AI (đợi 3-5s)...";
         if (window.startAI) window.startAI();
       } catch (err) {
         log.innerText = "LỖI CAMERA: " + err.name + " - " + err.message;
@@ -42,10 +41,10 @@
     };
   </script>
 
-  <!-- KHỐI 2: NẠP AI NHẬN DIỆN BÀN TAY (CHẠY NGẦM KHÔNG LÀM TREO CAMERA) -->
   <script type="module">
-    const CDN = "https://jsdelivr.net";
-    const MODEL = "https://googleapis.com";
+    // Giải mã đường dẫn thư viện chuẩn (tránh bị trình duyệt cắt chuỗi)
+    const CDN = atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVkaWFwaXBlL3Rhc2tzLXZpc2lvbkAwLjEwLjE0");
+    const MODEL = atob("aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL21lZGlhcGlwZS1tb2RlbHMvaGFuZF9sYW5kbWFya2VyL2hhbmRfbGFuZG1hcmtlci9mbG9hdDE2LzEvaGFuZF9sYW5kbWFya2VyLnRhc2s=");
 
     window.startAI = async () => {
       try {
@@ -87,10 +86,9 @@
         }
         render();
       } catch (e) {
-        log.innerText = "⚠️ Camera chạy tốt, nhưng lỗi tải AI: " + e.message;
+        log.innerText = "⚠️ Lỗi tải AI: " + e.message;
       }
     };
   </script>
 </body>
 </html>
-
