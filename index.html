@@ -1,84 +1,94 @@
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Test AI Ban Tay</title>
-  <script src="https://jsdelivr.net" crossorigin="anonymous"></script>
+  <title>Test AI Huyệt Đạo iPhone</title>
 </head>
 <body style="background:#0f172a; color:#fff; text-align:center; font-family:sans-serif; padding:12px; margin:0;">
-  <h3 style="color:#38bdf8; margin:5px 0;">TEST NHẬN DIỆN HUYỆT BÀN TAY</h3>
+  <h3 style="color:#38bdf8; margin:5px 0;">NHẬN DIỆN HUYỆT BÀN TAY</h3>
   <button id="btn" style="padding:14px 28px; font-size:16px; background:#22c55e; color:#000; border:none; border-radius:25px; font-weight:bold;">
     📷 BẤM MỞ CAMERA
   </button>
-  <p id="log" style="color:#facc15; font-size:14px; margin:8px 0;">Trạng thái: Sẵn sàng...</p>
+  <p id="log" style="color:#facc15; font-size:14px; margin:8px 0;">Bấm nút xanh để mở camera...</p>
 
   <div style="position:relative; width:100%; max-width:450px; margin:0 auto; aspect-ratio:3/4; background:#000; border:2px solid #38bdf8; border-radius:10px; overflow:hidden;">
-    <video id="v" playsinline autoplay muted style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover;"></video>
+    <video id="v" playsinline webkit-playsinline autoplay muted style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover;"></video>
     <canvas id="c" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; pointer-events:none;"></canvas>
   </div>
 
-  <script>
+  <script type="module">
+    import { HandLandmarker, FilesetResolver } from "https://jsdelivr.net";
+
     const log = document.getElementById("log");
     const v = document.getElementById("v");
     const c = document.getElementById("c");
     const ctx = c.getContext("2d");
-    let busy = false;
+    let handLandmarker = null;
+    let lastVideoTime = -1;
 
-    const hands = new Hands({
-      locateFile: (file) => "https://jsdelivr.net" + file
-    });
-    hands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.6, minTrackingConfidence: 0.6 });
-
-    hands.onResults((res) => {
-      busy = false;
-      if (!v.videoWidth) return;
-      c.width = v.videoWidth;
-      c.height = v.videoHeight;
-      ctx.clearRect(0, 0, c.width, c.height);
-
-      if (res.multiHandLandmarks && res.multiHandLandmarks.length > 0) {
-        log.innerText = "✅ Đã nhận diện bàn tay!";
-        const lm = res.multiHandLandmarks.at(0);
-        const w = c.width, h = c.height;
-
-        // 1. Huyệt Hợp Cốc (giữa mốc 2 và mốc 5)
-        const hcX = (lm.at(2).x * 0.45 + lm.at(5).x * 0.55) * w;
-        const hcY = (lm.at(2).y * 0.45 + lm.at(5).y * 0.55) * h;
-
-        // 2. Huyệt Lao Cung (trọng tâm mốc 0, 5, 17)
-        const lcX = ((lm.at(0).x + lm.at(5).x + lm.at(17).x) / 3) * w;
-        const lcY = ((lm.at(0).y + lm.at(5).y + lm.at(17).y) / 3) * h;
-
-        // Vẽ điểm Hợp Cốc
-        ctx.beginPath(); ctx.arc(hcX, hcY, 9, 0, 2 * Math.PI); ctx.fillStyle = "#ef4444"; ctx.fill();
-        ctx.fillStyle = "#fef08a"; ctx.font = "bold 16px Arial"; ctx.fillText("Hợp Cốc (LI4)", hcX + 12, hcY + 5);
-
-        // Vẽ điểm Lao Cung
-        ctx.beginPath(); ctx.arc(lcX, lcY, 9, 0, 2 * Math.PI); ctx.fillStyle = "#38bdf8"; ctx.fill();
-        ctx.fillStyle = "#bae6fd"; ctx.font = "bold 16px Arial"; ctx.fillText("Lao Cung (PC8)", lcX + 12, lcY + 5);
-      } else {
-        log.innerText = "✋ Đưa bàn tay vào trước camera...";
+    async function initAI() {
+      log.innerText = "Camera đã bật! Đang nạp AI (đợi 3-5s)...";
+      try {
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://jsdelivr.net"
+        );
+        handLandmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: "https://googleapis.com",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numHands: 1
+        });
+        log.innerText = "✅ AI Sẵn sàng! Đưa bàn tay vào trước camera.";
+        predictWebcam();
+      } catch (e) {
+        log.innerText = "⚠️ Lỗi tải AI (Kiểm tra mạng): " + e.message;
       }
-    });
+    }
 
-    async function loop() {
-      if (v.readyState >= 2 && !busy) {
-        busy = true;
-        try { await hands.send({ image: v }); } catch (e) { busy = false; }
+    function predictWebcam() {
+      if (v.currentTime !== lastVideoTime && handLandmarker) {
+        lastVideoTime = v.currentTime;
+        c.width = v.videoWidth;
+        c.height = v.videoHeight;
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        const results = handLandmarker.detectForVideo(v, performance.now());
+        if (results.landmarks && results.landmarks.length > 0) {
+          const lm = results.landmarks.at(0);
+          const w = c.width, h = c.height;
+
+          const hcX = (lm.at(2).x * 0.45 + lm.at(5).x * 0.55) * w;
+          const hcY = (lm.at(2).y * 0.45 + lm.at(5).y * 0.55) * h;
+
+          const lcX = ((lm.at(0).x + lm.at(5).x + lm.at(17).x) / 3) * w;
+          const lcY = ((lm.at(0).y + lm.at(5).y + lm.at(17).y) / 3) * h;
+
+          ctx.beginPath(); ctx.arc(hcX, hcY, 10, 0, 2 * Math.PI); ctx.fillStyle = "#ef4444"; ctx.fill();
+          ctx.fillStyle = "#fef08a"; ctx.font = "bold 16px Arial"; ctx.fillText("Hợp Cốc (LI4)", hcX + 12, hcY + 5);
+
+          ctx.beginPath(); ctx.arc(lcX, lcY, 10, 0, 2 * Math.PI); ctx.fillStyle = "#38bdf8"; ctx.fill();
+          ctx.fillStyle = "#bae6fd"; ctx.font = "bold 16px Arial"; ctx.fillText("Lao Cung (PC8)", lcX + 12, lcY + 5);
+        }
       }
-      requestAnimationFrame(loop);
+      requestAnimationFrame(predictWebcam);
     }
 
     document.getElementById("btn").onclick = async () => {
-      log.innerText = "Đang mở camera và nạp AI...";
+      log.innerText = "Đang mở camera...";
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment", width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
         v.srcObject = stream;
         await v.play();
         document.getElementById("btn").style.display = "none";
-        requestAnimationFrame(loop);
+        initAI();
       } catch (err) {
-        log.innerText = "LỖI: " + err.name + " - " + err.message;
+        log.innerText = "LỖI CAMERA: " + err.name;
       }
     };
   </script>
