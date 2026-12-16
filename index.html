@@ -3,35 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Trạm Định Vị Huyệt Đạo AR v2</title>
+  <title>Định Vị Huyệt Đạo AR Fast</title>
   <script src="https://jsdelivr.net" crossorigin="anonymous"></script>
   <script src="https://jsdelivr.net" crossorigin="anonymous"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { background: #090d16; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif; margin: 0; padding: 12px; text-align: center; }
-    .header { max-width: 500px; margin: 0 auto 10px auto; display: flex; justify-content: space-between; align-items: center; }
+    body { background: #090d16; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif; margin: 0; padding: 10px; text-align: center; }
+    .header { max-width: 500px; margin: 0 auto 8px auto; display: flex; justify-content: space-between; align-items: center; }
     .header h3 { color: #38bdf8; margin: 0; font-size: 16px; }
-    .btn-cam { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid #f59e0b; padding: 6px 12px; border-radius: 20px; font-weight: 600; font-size: 12px; cursor: pointer; }
-    .mode-tabs { display: flex; gap: 8px; max-width: 500px; margin: 0 auto 10px auto; background: #1e293b; padding: 4px; border-radius: 10px; }
-    .tab-btn { flex: 1; padding: 10px; border: none; border-radius: 7px; background: transparent; color: #94a3b8; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+    .btn-cam { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; padding: 6px 12px; border-radius: 20px; font-weight: 600; font-size: 12px; }
+    .mode-tabs { display: flex; gap: 8px; max-width: 500px; margin: 0 auto 8px auto; background: #1e293b; padding: 4px; border-radius: 10px; }
+    .tab-btn { flex: 1; padding: 9px; border: none; border-radius: 7px; background: transparent; color: #94a3b8; font-weight: 700; font-size: 13px; }
     .tab-btn.active { background: #0284c7; color: #fff; }
-    .cam-wrap { position: relative; width: 100%; max-width: 500px; margin: 0 auto; border: 2px solid #1e293b; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 3/4; }
+    .cam-wrap { position: relative; width: 100%; max-width: 500px; margin: 0 auto; border: 2px solid #1e293b; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 3/4; }
     video { display: none; }
     canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .badge-side { position: absolute; top: 10px; left: 10px; background: rgba(15, 23, 42, 0.85); color: #38bdf8; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
-    .status-card { max-width: 500px; margin: 10px auto; padding: 12px; background: #131c2e; color: #e2e8f0; border-radius: 10px; border-left: 4px solid #22c55e; font-size: 13.5px; text-align: left; line-height: 1.45; }
+    .badge-side { position: absolute; top: 8px; left: 8px; background: rgba(15, 23, 42, 0.85); color: #38bdf8; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+    .status-card { max-width: 500px; margin: 8px auto; padding: 10px 12px; background: #131c2e; color: #e2e8f0; border-radius: 8px; border-left: 4px solid #22c55e; font-size: 13px; text-align: left; line-height: 1.4; }
     .status-card b { color: #4ade80; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; max-width: 500px; margin: 8px auto; }
-    .btn-proto { background: #1e293b; color: #38bdf8; border: 1px solid #0284c7; padding: 9px 10px; border-radius: 8px; font-weight: 600; font-size: 12.5px; flex: 1 1 48%; cursor: pointer; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; max-width: 500px; margin: 6px auto; }
+    .btn-proto { background: #1e293b; color: #38bdf8; border: 1px solid #0284c7; padding: 8px; border-radius: 8px; font-weight: 600; font-size: 12px; flex: 1 1 48%; }
     .btn-proto.active { background: #0284c7; color: #fff; }
-    .grid-pts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; max-width: 500px; margin: 8px auto 20px auto; }
-    .btn-pt { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 13px; text-align: left; cursor: pointer; display: flex; justify-content: space-between; }
+    .grid-pts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-width: 500px; margin: 6px auto 15px auto; }
+    .btn-pt { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 8px; padding: 9px; font-size: 12.5px; text-align: left; display: flex; justify-content: space-between; }
     .btn-pt.selected { background: rgba(220, 38, 38, 0.3); color: #fca5a5; border-color: #ef4444; font-weight: 700; }
   </style>
 </head>
 <body>
   <div class="header">
-    <h3>ĐỊNH VỊ HUYỆT ĐẠO AR v2.0</h3>
+    <h3>ĐỊNH VỊ HUYỆT ĐẠO AR</h3>
     <button class="btn-cam" onclick="switchCamera()">🔄 Đổi Camera</button>
   </div>
 
@@ -41,12 +41,12 @@
   </div>
 
   <div class="cam-wrap">
-    <div class="badge-side" id="side-badge">Chế độ: Bàn tay</div>
+    <div class="badge-side" id="side-badge">Đang bật camera...</div>
     <video id="vid" playsinline autoplay muted></video>
     <canvas id="out"></canvas>
   </div>
 
-  <div class="status-card" id="st">Đang tải mô hình AI... Đợi 3 giây và cấp quyền Camera.</div>
+  <div class="status-card" id="st">Đang khởi động camera tốc độ cao...</div>
   <div class="btn-row" id="proto-row"></div>
   <div class="grid-pts" id="pt-list"></div>
 
@@ -63,8 +63,8 @@
     };
 
     const HAND_PROTOS = {
-      dau_dau: { title: "▶ Giảm Đau Đầu / Cảm Cúm", pts: ["hop_coc", "trung_chu", "hau_khe"] },
-      an_than: { title: "▶ Giảm Căng Thẳng / Mất Ngủ", pts: ["lao_cung", "than_mon", "dai_lang"] }
+      dau_dau: { title: "▶ Giảm Đau Đầu / Cảm", pts: ["hop_coc", "trung_chu", "hau_khe"] },
+      an_than: { title: "▶ Giảm Căng Thẳng", pts: ["lao_cung", "than_mon", "dai_lang"] }
     };
 
     const BACK_DB = {
@@ -86,7 +86,8 @@
     };
 
     let currentMode = "hand", facingMode = "environment", currentStream = null;
-    let activeKeys = Object.keys(HAND_DB), focusedKey = null, demoTimer = null, prevLm = {}, isProcessing = false;
+    let activeKeys = Object.keys(HAND_DB), focusedKey = null, demoTimer = null, prevLm = {};
+    let handsModel = null, poseModel = null, isBusy = false;
 
     const vid = document.getElementById('vid'), canvas = document.getElementById('out'), ctx = canvas.getContext('2d');
     const st = document.getElementById('st'), badge = document.getElementById('side-badge');
@@ -94,7 +95,7 @@
 
     function smooth(k, x, y) {
       if (!prevLm[k]) prevLm[k] = { x, y };
-      else { prevLm[k].x = 0.3 * x + 0.7 * prevLm[k].x; prevLm[k].y = 0.3 * y + 0.7 * prevLm[k].y; }
+      else { prevLm[k].x = 0.35 * x + 0.65 * prevLm[k].x; prevLm[k].y = 0.35 * y + 0.65 * prevLm[k].y; }
       return prevLm[k];
     }
 
@@ -133,7 +134,7 @@
       clearInterval(demoTimer);
       const db = (currentMode === "hand") ? HAND_DB : BACK_DB;
       activeKeys = [k]; focusedKey = k; updateHighlightUI(null);
-      const sideText = (currentMode === "hand") ? (db[k].side === "back" ? " • Mặt Mu Bàn Tay" : " • Mặt Lòng Bàn Tay") : "";
+      const sideText = (currentMode === "hand") ? (db[k].side === "back" ? " • Mu Bàn Tay" : " • Lòng Bàn Tay") : "";
       st.innerHTML = `🎯 <b>${db[k].name} (${db[k].code})${sideText}</b><br>${db[k].desc}`;
     }
 
@@ -141,13 +142,11 @@
       clearInterval(demoTimer);
       const db = (currentMode === "hand") ? HAND_DB : BACK_DB;
       activeKeys = Object.keys(db); focusedKey = null; updateHighlightUI('all');
-      st.innerHTML = currentMode === "hand" ? "✋ <b>Sẵn sàng soi bàn tay:</b> Đưa mu bàn tay hoặc lòng bàn tay vào camera." : "🧍 <b>Sẵn sàng soi vùng lưng:</b> Hướng camera sau lấy trọn từ vai xuống hông.";
+      st.innerHTML = currentMode === "hand" ? "✋ <b>Sẵn sàng soi bàn tay:</b> Đưa mu tay hoặc lòng bàn tay vào camera." : "🧍 <b>Sẵn sàng soi vùng lưng:</b> Hướng camera lấy trọn từ vai xuống hông.";
     }
 
     function startDemo(pid) {
       clearInterval(demoTimer);
       const db = (currentMode === "hand") ? HAND_DB : BACK_DB;
-
-    
-   
-      
+      const protos = (currentMode === "hand") ? HAND_PROTOS : BACK_PROTOS;
+      const pts = protos[pid].pts; activeKeys = pts; let idx = 0;
