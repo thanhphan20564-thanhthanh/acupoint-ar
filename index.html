@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Test AI Huyệt Đạo iPhone</title>
+  <title>Test Camera & AI iPhone</title>
 </head>
 <body style="background:#0f172a; color:#fff; text-align:center; font-family:sans-serif; padding:12px; margin:0;">
-  <h3 style="color:#38bdf8; margin:5px 0;">NHẬN DIỆN HUYỆT BÀN TAY</h3>
+  <h3 style="color:#38bdf8; margin:5px 0;">ĐỊNH VỊ HUYỆT BÀN TAY</h3>
   <button id="btn" style="padding:14px 28px; font-size:16px; background:#22c55e; color:#000; border:none; border-radius:25px; font-weight:bold;">
     📷 BẤM MỞ CAMERA
   </button>
@@ -17,82 +17,80 @@
     <canvas id="c" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; pointer-events:none;"></canvas>
   </div>
 
-  <script type="module">
-    import { HandLandmarker, FilesetResolver } from "https://jsdelivr.net";
-
+  <!-- KHỐI 1: MỞ CAMERA ĐỘC LẬP (CHẮC CHẮN CHẠY 100%) -->
+  <script>
     const log = document.getElementById("log");
     const v = document.getElementById("v");
     const c = document.getElementById("c");
     const ctx = c.getContext("2d");
-    let handLandmarker = null;
-    let lastVideoTime = -1;
-
-    async function initAI() {
-      log.innerText = "Camera đã bật! Đang nạp AI (đợi 3-5s)...";
-      try {
-        const vision = await FilesetResolver.forVisionTasks(
-          "https://jsdelivr.net"
-        );
-        handLandmarker = await HandLandmarker.createFromOptions(vision, {
-          baseOptions: {
-            modelAssetPath: "https://googleapis.com",
-            delegate: "GPU"
-          },
-          runningMode: "VIDEO",
-          numHands: 1
-        });
-        log.innerText = "✅ AI Sẵn sàng! Đưa bàn tay vào trước camera.";
-        predictWebcam();
-      } catch (e) {
-        log.innerText = "⚠️ Lỗi tải AI (Kiểm tra mạng): " + e.message;
-      }
-    }
-
-    function predictWebcam() {
-      if (v.currentTime !== lastVideoTime && handLandmarker) {
-        lastVideoTime = v.currentTime;
-        c.width = v.videoWidth;
-        c.height = v.videoHeight;
-        ctx.clearRect(0, 0, c.width, c.height);
-
-        const results = handLandmarker.detectForVideo(v, performance.now());
-        if (results.landmarks && results.landmarks.length > 0) {
-          const lm = results.landmarks.at(0);
-          const w = c.width, h = c.height;
-
-          const hcX = (lm.at(2).x * 0.45 + lm.at(5).x * 0.55) * w;
-          const hcY = (lm.at(2).y * 0.45 + lm.at(5).y * 0.55) * h;
-
-          const lcX = ((lm.at(0).x + lm.at(5).x + lm.at(17).x) / 3) * w;
-          const lcY = ((lm.at(0).y + lm.at(5).y + lm.at(17).y) / 3) * h;
-
-          ctx.beginPath(); ctx.arc(hcX, hcY, 10, 0, 2 * Math.PI); ctx.fillStyle = "#ef4444"; ctx.fill();
-          ctx.fillStyle = "#fef08a"; ctx.font = "bold 16px Arial"; ctx.fillText("Hợp Cốc (LI4)", hcX + 12, hcY + 5);
-
-          ctx.beginPath(); ctx.arc(lcX, lcY, 10, 0, 2 * Math.PI); ctx.fillStyle = "#38bdf8"; ctx.fill();
-          ctx.fillStyle = "#bae6fd"; ctx.font = "bold 16px Arial"; ctx.fillText("Lao Cung (PC8)", lcX + 12, lcY + 5);
-        }
-      }
-      requestAnimationFrame(predictWebcam);
-    }
 
     document.getElementById("btn").onclick = async () => {
-      log.innerText = "Đang mở camera...";
+      log.innerText = "1. Đang mở camera iPhone...";
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment", width: { ideal: 640 }, height: { ideal: 480 } },
+          video: { facingMode: "environment" },
           audio: false
         });
         v.srcObject = stream;
         await v.play();
         document.getElementById("btn").style.display = "none";
-        initAI();
+        log.innerText = "2. Camera đã bật! Đang nạp AI nhận diện...";
+        if (window.startAI) window.startAI();
       } catch (err) {
-        log.innerText = "LỖI CAMERA: " + err.name;
+        log.innerText = "LỖI CAMERA: " + err.name + " - " + err.message;
+      }
+    };
+  </script>
+
+  <!-- KHỐI 2: NẠP AI NHẬN DIỆN BÀN TAY (CHẠY NGẦM KHÔNG LÀM TREO CAMERA) -->
+  <script type="module">
+    const CDN = "https://jsdelivr.net";
+    const MODEL = "https://googleapis.com";
+
+    window.startAI = async () => {
+      try {
+        const mod = await import(CDN + "/vision_bundle.mjs");
+        const vision = await mod.FilesetResolver.forVisionTasks(CDN + "/wasm");
+        const handLandmarker = await mod.HandLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: MODEL, delegate: "GPU" },
+          runningMode: "VIDEO",
+          numHands: 1
+        });
+        log.innerText = "✅ Đã xong! Đưa bàn tay vào trước camera.";
+
+        let lastTime = -1;
+        function render() {
+          if (v.currentTime !== lastTime && v.videoWidth > 0) {
+            lastTime = v.currentTime;
+            c.width = v.videoWidth;
+            c.height = v.videoHeight;
+            ctx.clearRect(0, 0, c.width, c.height);
+
+            const res = handLandmarker.detectForVideo(v, performance.now());
+            if (res.landmarks && res.landmarks.length > 0) {
+              const lm = res.landmarks.at(0);
+              const w = c.width, h = c.height;
+
+              const hcX = (lm.at(2).x * 0.45 + lm.at(5).x * 0.55) * w;
+              const hcY = (lm.at(2).y * 0.45 + lm.at(5).y * 0.55) * h;
+              const lcX = ((lm.at(0).x + lm.at(5).x + lm.at(17).x) / 3) * w;
+              const lcY = ((lm.at(0).y + lm.at(5).y + lm.at(17).y) / 3) * h;
+
+              ctx.beginPath(); ctx.arc(hcX, hcY, 10, 0, 2 * Math.PI); ctx.fillStyle = "#ef4444"; ctx.fill();
+              ctx.fillStyle = "#fef08a"; ctx.font = "bold 16px Arial"; ctx.fillText("Hợp Cốc (LI4)", hcX + 12, hcY + 5);
+
+              ctx.beginPath(); ctx.arc(lcX, lcY, 10, 0, 2 * Math.PI); ctx.fillStyle = "#38bdf8"; ctx.fill();
+              ctx.fillStyle = "#bae6fd"; ctx.font = "bold 16px Arial"; ctx.fillText("Lao Cung (PC8)", lcX + 12, lcY + 5);
+            }
+          }
+          requestAnimationFrame(render);
+        }
+        render();
+      } catch (e) {
+        log.innerText = "⚠️ Camera chạy tốt, nhưng lỗi tải AI: " + e.message;
       }
     };
   </script>
 </body>
 </html>
-
 
