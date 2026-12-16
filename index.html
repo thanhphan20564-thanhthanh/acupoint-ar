@@ -3,160 +3,110 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Định Vị Huyệt Đạo AR Pro</title>
-  <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { background:#090d16; color:#f8fafc; font-family:-apple-system,sans-serif; margin:0; padding:10px; text-align:center; }
-    .top { display:flex; justify-content:space-between; align-items:center; max-width:500px; margin:0 auto 8px; }
-    .tabs { display:flex; gap:6px; max-width:500px; margin:0 auto 8px; background:#1e293b; padding:4px; border-radius:8px; }
-    .tab { flex:1; padding:9px; border:none; border-radius:6px; background:transparent; color:#94a3b8; font-weight:bold; }
-    .tab.on { background:#0284c7; color:#fff; }
-    .box { position:relative; width:100%; max-width:500px; margin:0 auto; aspect-ratio:3/4; background:#000; border:2px solid #38bdf8; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
-    video, canvas { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; }
-    canvas { pointer-events:none; }
-    .mir { transform:scaleX(-1); }
-    .badge { position:absolute; top:8px; left:8px; z-index:5; background:rgba(15,23,42,0.85); color:#38bdf8; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:bold; }
-    .st { max-width:500px; margin:8px auto; padding:10px; background:#131c2e; border-left:4px solid #22c55e; border-radius:6px; font-size:13px; text-align:left; }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; max-width:500px; margin:8px auto; }
-    .btn { background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:9px; border-radius:6px; font-size:12.5px; text-align:left; }
-    .btn.sel { background:#991b1b; border-color:#ef4444; color:#fff; font-weight:bold; }
-  </style>
+  <title>Huyệt Đạo Bàn Tay AR</title>
 </head>
-<body>
-  <div class="top">
-    <b style="color:#38bdf8;">HUYỆT ĐẠO AR PRO</b>
-    <button id="bCam" style="background:#f59e0b;border:none;padding:6px 12px;border-radius:15px;font-weight:bold;">🔄 Đổi Cam</button>
+<body style="background:#0f172a; color:#fff; text-align:center; font-family:sans-serif; padding:10px; margin:0;">
+  <h3 style="color:#38bdf8; margin:4px 0 8px;">ĐỊNH VỊ HUYỆT ĐẠO BÀN TAY AR</h3>
+  <button id="btn" style="padding:13px 26px; font-size:15px; background:#22c55e; color:#000; border:none; border-radius:25px; font-weight:bold;">
+    📷 BẤM MỞ CAMERA
+  </button>
+  <p id="log" style="color:#facc15; font-size:13.5px; margin:8px 0;">Bấm nút xanh để mở camera...</p>
+
+  <div style="position:relative; width:100%; max-width:450px; margin:0 auto; aspect-ratio:3/4; background:#000; border:2px solid #38bdf8; border-radius:10px; overflow:hidden;">
+    <video id="v" playsinline webkit-playsinline autoplay muted style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover;"></video>
+    <canvas id="c" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; pointer-events:none;"></canvas>
   </div>
-  <div class="tabs">
-    <button id="tHand" class="tab on">✋ SOI BÀN TAY</button>
-    <button id="tBack" class="tab">🧍 SOI VÙNG LƯNG</button>
+
+  <div id="info" style="max-width:450px; margin:8px auto; padding:10px; background:#1e293b; border-left:4px solid #38bdf8; border-radius:6px; font-size:13px; text-align:left;">
+    Chạm vào tên huyệt bên dưới để xem công dụng:
   </div>
-  <div class="box">
-    <div class="badge" id="bdg">Sẵn sàng</div>
-    <button id="bStart" style="z-index:10;background:#22c55e;border:none;padding:15px 25px;border-radius:25px;font-size:15px;font-weight:bold;">📷 BẤM MỞ CAMERA</button>
-    <video id="v" playsinline webkit-playsinline autoplay muted></video>
-    <canvas id="c"></canvas>
-  </div>
-  <div class="st" id="st">Bấm nút xanh <b>BẤM MỞ CAMERA</b> để bắt đầu.</div>
-  <div class="grid" id="grd"></div>
+  <div id="btns" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; max-width:450px; margin:8px auto;"></div>
 
   <script>
-    const HD = [
-      ["hop_coc","Hợp Cốc (LI4)","back","Giảm đau đầu, đau răng, đau cổ vai gáy, tăng đề kháng."],
-      ["hau_khe","Hậu Khê (SI3)","back","Trị cứng cổ gáy, đau thắt lưng cấp, tê mỏi cánh tay."],
-      ["trung_chu","Trung Chử (TE3)","back","Giảm ù tai, đau đầu thái dương, mỏi khớp ngón tay."],
-      ["duong_tri","Dương Trì (TE4)","back","Thư giãn gân cơ cổ tay, giảm lạnh bàn tay."],
-      ["lao_cung","Lao Cung (PC8)","palm","Thanh tâm hỏa, giảm hồi hộp, căng thẳng, mất ngủ."],
-      ["ngu_te","Ngư Tế (LU10)","palm","Thanh phế nhiệt, giảm ho khan, đau rát họng."],
-      ["than_mon","Thần Môn (HT7)","palm","An thần, dưỡng tâm, giúp dễ đi vào giấc ngủ sâu."],
-      ["dai_lang","Đại Lăng (PC7)","palm","Giảm đau tức ngực, hồi hộp, hội chứng ống cổ tay."]
+    const DB = [
+      ["hop_coc", "Hợp Cốc (LI4)", "Giảm đau đầu, đau răng, đau cổ vai gáy, tăng đề kháng."],
+      ["hau_khe", "Hậu Khê (SI3)", "Trị cứng cổ gáy, đau thắt lưng cấp, tê mỏi cánh tay."],
+      ["duong_tri", "Dương Trì (TE4)", "Thư giãn gân cơ cổ tay, giảm lạnh bàn tay."],
+      ["lao_cung", "Lao Cung (PC8)", "Thanh tâm hỏa, giảm hồi hộp, căng thẳng, mất ngủ."],
+      ["than_mon", "Thần Môn (HT7)", "An thần, dưỡng tâm, giúp dễ đi vào giấc ngủ sâu."],
+      ["dai_lang", "Đại Lăng (PC7)", "Giảm đau tức ngực, hồi hộp, hội chứng ống cổ tay."]
     ];
-    const BD = [
-      ["dai_chuy","Đại Chùy (GV14)",0.00,0.0,"Giải cảm, hạ sốt, giảm đau cứng cổ vai gáy."],
-      ["menh_mon","Mệnh Môn (GV4)",0.82,0.0,"Bổ nguyên khí, cứu ngải làm ấm vùng thắt lưng."],
-      ["phe_L","Phế Du Trái",0.16,-1.5,"Bổ phế khí, giảm ho, đau mỏi lưng trên bên trái."],
-      ["phe_R","Phế Du Phải",0.16,1.5,"Bổ phế khí, giảm ho, đau mỏi lưng trên bên phải."],
-      ["tam_L","Tâm Du Trái",0.28,-1.5,"An thần, dưỡng tâm, trị mất ngủ, hồi hộp."],
-      ["tam_R","Tâm Du Phải",0.28,1.5,"An thần, dưỡng tâm, trị mất ngủ, hồi hộp."],
-      ["than_L","Thận Du Trái",0.82,-1.5,"Bổ thận tráng dương, chủ trị đau mỏi thắt lưng."],
-      ["than_R","Thận Du Phải",0.82,1.5,"Bổ thận tráng dương, chủ trị đau mỏi thắt lưng."]
-    ];
-    const EDGES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 
-    let mode = "hand", facing = "environment", stream = null, focus = null, prev = {};
-    const v = document.getElementById("v"), c = document.getElementById("c"), ctx = c.getContext("2d");
-    const st = document.getElementById("st"), bdg = document.getElementById("bdg"), grd = document.getElementById("grd");
+    const log = document.getElementById("log"), v = document.getElementById("v"), c = document.getElementById("c"), ctx = c.getContext("2d");
+    const info = document.getElementById("info"), btns = document.getElementById("btns");
+    let sel = null;
 
-    function sm(k, x, y) {
-      if (!prev[k]) prev[k] = {x, y};
-      else { prev[k].x = 0.35*x + 0.65*prev[k].x; prev[k].y = 0.35*y + 0.65*prev[k].y; }
-      return prev[k];
-    }
+    DB.forEach(it => {
+      const b = document.createElement("button");
+      b.textContent = it.at(1);
+      b.style.cssText = "padding:9px; background:#334155; color:#fff; border:1px solid #475569; border-radius:6px; font-size:13px;";
+      b.onclick = () => { sel = it.at(0); info.innerHTML = "🎯 <b>" + it.at(1) + ":</b> " + it.at(2); };
+      btns.appendChild(b);
+    });
 
-    function drawButtons() {
-      focus = null; grd.innerHTML = "";
-      const list = mode === "hand" ? HD : BD;
-      const all = document.createElement("button");
-      all.className = "btn sel"; all.id = "b-all"; all.textContent = "👁 Hiện tất cả huyệt";
-      all.onclick = () => { focus = null; syncSel("all"); st.innerHTML = mode === "hand" ? "✋ Đưa mu tay hoặc lòng bàn tay vào camera." : "🧍 Đưa camera lấy trọn từ vai xuống hông."; };
-      grd.appendChild(all);
-
-      list.forEach(it => {
-        const b = document.createElement("button");
-        b.className = "btn"; b.id = "b-" + it.at(0); b.textContent = it.at(1);
-        b.onclick = () => {
-          focus = it.at(0); syncSel(focus);
-          st.innerHTML = "🎯 <b>" + it.at(1) + ":</b> " + (mode === "hand" ? it.at(3) : it.at(4));
-        };
-        grd.appendChild(b);
-      });
-    }
-
-    function syncSel(id) {
-      document.querySelectorAll(".btn").forEach(el => el.classList.remove("sel"));
-      const el = document.getElementById("b-" + id);
-      if (el) el.classList.add("sel");
-    }
-
-    document.getElementById("bStart").onclick = async () => {
-      bdg.textContent = "Đang mở camera...";
+    document.getElementById("btn").onclick = async () => {
+      log.innerText = "1. Đang mở camera iPhone...";
       try {
-        if (stream) stream.getTracks().forEach(t => t.stop());
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
         v.srcObject = stream; await v.play();
-        document.getElementById("bStart").style.display = "none";
-        v.classList.toggle("mir", facing === "user"); c.classList.toggle("mir", facing === "user");
-        if (window.runAI) window.runAI();
-      } catch (e) { st.innerHTML = "⚠️ Lỗi Camera: " + e.message; }
+        document.getElementById("btn").style.display = "none";
+        log.innerText = "2. Camera đã bật! Đang nạp AI (đợi 3-5s)...";
+        if (window.startAI) window.startAI();
+      } catch (err) { log.innerText = "LỖI CAMERA: " + err.name; }
     };
-
-    document.getElementById("bCam").onclick = () => { facing = facing === "environment" ? "user" : "environment"; document.getElementById("bStart").click(); };
-    document.getElementById("tHand").onclick = () => { mode = "hand"; prev = {}; document.getElementById("tHand").classList.add("on"); document.getElementById("tBack").classList.remove("on"); drawButtons(); };
-    document.getElementById("tBack").onclick = () => { mode = "back"; prev = {}; document.getElementById("tBack").classList.add("on"); document.getElementById("tHand").classList.remove("on"); drawButtons(); if (window.loadPose) window.loadPose(); };
-    drawButtons();
   </script>
 
   <script type="module">
     const CDN = atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVkaWFwaXBlL3Rhc2tzLXZpc2lvbkAwLjEwLjE0");
-    const HM = atob("aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL21lZGlhcGlwZS1tb2RlbHMvaGFuZF9sYW5kbWFya2VyL2hhbmRfbGFuZG1hcmtlci9mbG9hdDE2LzEvaGFuZF9sYW5kbWFya2VyLnRhc2s=");
-    const PM = atob("aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL21lZGlhcGlwZS1tb2RlbHMvcG9zZV9sYW5kbWFya2VyL3Bvc2VfbGFuZG1hcmtlcl9saXRlL2Zsb2F0MTYvMS9wb3NlX2xhbmRtYXJrZXJfbGl0ZS50YXNr");
+    const MODEL = atob("aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL21lZGlhcGlwZS1tb2RlbHMvaGFuZF9sYW5kbWFya2VyL2hhbmRfbGFuZG1hcmtlci9mbG9hdDE2LzEvaGFuZF9sYW5kbWFya2VyLnRhc2s=");
 
-    let mod = null, vis = null, hAI = null, pAI = null, booted = false;
+    window.startAI = async () => {
+      try {
+        const mod = await import(CDN + "/vision_bundle.mjs");
+        const vision = await mod.FilesetResolver.forVisionTasks(CDN + "/wasm");
+        const handLandmarker = await mod.HandLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: MODEL, delegate: "GPU" },
+          runningMode: "VIDEO",
+          numHands: 1
+        });
+        log.innerText = "✅ Đã xong! Đưa bàn tay vào trước camera.";
 
-    window.loadPose = async () => {
-      if (pAI || !vis || !mod) return;
-      bdg.textContent = "Đang nạp AI Lưng...";
-      pAI = await mod.PoseLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: PM, delegate: "GPU" }, runningMode: "VIDEO", numPoses: 1 });
-    };
+        let lastTime = -1;
+        function render() {
+          if (v.currentTime !== lastTime && v.videoWidth > 0) {
+            lastTime = v.currentTime;
+            c.width = v.videoWidth; c.height = v.videoHeight;
+            ctx.clearRect(0, 0, c.width, c.height);
 
-    window.runAI = async () => {
-      if (booted) return; booted = true;
-      bdg.textContent = "Đang nạp AI Bàn Tay...";
-      mod = await import(CDN + "/vision_bundle.mjs");
-      vis = await mod.FilesetResolver.forVisionTasks(CDN + "/wasm");
-      hAI = await mod.HandLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: HM, delegate: "GPU" }, runningMode: "VIDEO", numHands: 1 });
-      if (mode === "back") await window.loadPose();
-
-      let last = -1;
-      function loop() {
-        if (v.currentTime !== last && v.videoWidth > 0) {
-          last = v.currentTime; c.width = v.videoWidth; c.height = v.videoHeight;
-          ctx.clearRect(0, 0, c.width, c.height);
-          const w = c.width, h = c.height;
-
-          if (mode === "hand" && hAI) {
-            const res = hAI.detectForVideo(v, performance.now());
+            const res = handLandmarker.detectForVideo(v, performance.now());
             if (res.landmarks && res.landmarks.length > 0) {
-              const lm = res.landmarks.at(0);
-              const hd = res.handednesses.at(0).at(0).categoryName;
-              ctx.strokeStyle = "rgba(56,189,248,0.5)"; ctx.lineWidth = 2;
-              EDGES.forEach(e => { ctx.beginPath(); ctx.moveTo(lm.at(e.at(0)).x*w, lm.at(e.at(0)).y*h); ctx.lineTo(lm.at(e.at(1)).x*w, lm.at(e.at(1)).y*h); ctx.stroke(); });
-
-              const p0=lm.at(0), p1=lm.at(1), p2=lm.at(2), p5=lm.at(5), p9=lm.at(9), p13=lm.at(13), p17=lm.at(17), p18=lm.at(18);
-              const cross = (p5.x-p0.x)*(p17.y-p0.y) - (p5.y-p0.y)*(p17.x-p0.x);
-              let palm = hd === "Right" ? cross > 0 : cross < 0;
-              if (facing === "user") palm = !palm;
-              const side = palm ? "palm" : "back";
-              bdg.textContent = palm ? "✋ Lòng Bàn Tay" : "🤚 Mu Bàn Tay";
+              const lm = res.landmarks.at(0), w = c.width, h = c.height;
+              const p0 = lm.at(0), p2 = lm.at(2), p5 = lm.at(5), p9 = lm.at(9), p13 = lm.at(13), p17 = lm.at(17), p18 = lm.at(18);
 
               const pts = {
+                hop_coc:   { x: (p2.x * 0.45 + p5.x * 0.55) * w, y: (p2.y * 0.45 + p5.y * 0.55) * h, n: "Hợp Cốc" },
+                hau_khe:   { x: (p17.x + (p17.x - p13.x) * 0.35) * w, y: (p17.y + (p17.y - p18.y) * 0.25) * h, n: "Hậu Khê" },
+                duong_tri: { x: (p0.x * 0.85 + p13.x * 0.15) * w, y: (p0.y * 0.85 + p13.y * 0.15) * h, n: "Dương Trì" },
+                lao_cung:  { x: ((p0.x + p5.x + p17.x) / 3) * w, y: ((p0.y + p5.y + p17.y) / 3) * h, n: "Lao Cung" },
+                than_mon:  { x: (p0.x * 0.8 + p17.x * 0.2) * w, y: (p0.y * 0.8 + p17.y * 0.2) * h, n: "Thần Môn" },
+                dai_lang:  { x: (p0.x * 0.9 + p9.x * 0.1) * w, y: (p0.y * 0.9 + p9.y * 0.1) * h, n: "Đại Lăng" }
+              };
+
+              Object.keys(pts).forEach(k => {
+                const pt = pts[k], isSel = sel === k;
+                ctx.beginPath(); ctx.arc(pt.x, pt.y, isSel ? 11 : 6, 0, 2 * Math.PI);
+                ctx.fillStyle = isSel ? "#ef4444" : "#facc15"; ctx.fill();
+                ctx.fillStyle = isSel ? "#fca5a5" : "#fef08a"; ctx.font = "bold 14px Arial";
+                ctx.fillText(pt.n, pt.x + 10, pt.y + 5);
+              });
+            }
+          }
+          requestAnimationFrame(loop);
+        }
+        function loop() { render(); }
+        loop();
+      } catch (e) { log.innerText = "⚠️ Lỗi tải AI: " + e.message; }
+    };
+  </script>
+</body>
+</html>
