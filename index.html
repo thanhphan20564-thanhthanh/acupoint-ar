@@ -19,7 +19,7 @@
     canvas { z-index: 2; pointer-events: none; }
     .mirror { transform: scaleX(-1); }
     .start-overlay { position: relative; z-index: 10; padding: 20px; }
-    .btn-start { background: #22c55e; color: #000; border: none; padding: 15px 26px; border-radius: 30px; font-size: 15px; font-weight: 800; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4); cursor: pointer; }
+    .btn-start { background: #22c55e; color: #000; border: none; padding: 15px 26px; border-radius: 30px; font-size: 15px; font-weight: 800; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4); }
     .badge-side { position: absolute; top: 8px; left: 8px; z-index: 5; background: rgba(15, 23, 42, 0.85); color: #38bdf8; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
     .status-card { max-width: 500px; margin: 8px auto; padding: 10px 12px; background: #131c2e; color: #e2e8f0; border-radius: 8px; border-left: 4px solid #22c55e; font-size: 13px; text-align: left; line-height: 1.4; }
     .status-card b { color: #4ade80; }
@@ -34,31 +34,37 @@
 <body>
   <div class="header">
     <h3>ĐỊNH VỊ HUYỆT ĐẠO AR</h3>
-    <button class="btn-cam" onclick="switchCamera()">🔄 Đổi Camera</button>
+    <button class="btn-cam" id="btnSwitch">🔄 Đổi Camera</button>
   </div>
-
   <div class="mode-tabs">
-    <button id="tab-hand" class="tab-btn active" onclick="switchMode('hand')">✋ SOI BÀN TAY</button>
-    <button id="tab-back" class="tab-btn" onclick="switchMode('back')">🧍 SOI VÙNG LƯNG</button>
+    <button id="tab-hand" class="tab-btn active">✋ SOI BÀN TAY</button>
+    <button id="tab-back" class="tab-btn">🧍 SOI VÙNG LƯNG</button>
   </div>
-
   <div class="cam-wrap">
     <div class="badge-side" id="side-badge">Sẵn sàng</div>
     <div class="start-overlay" id="overlay">
-      <button class="btn-start" onclick="startCamera()">📷 BẬT CAMERA BẮT ĐẦU</button>
+      <button class="btn-start" id="btnStart">📷 BẬT CAMERA BẮT ĐẦU</button>
     </div>
     <video id="vid" playsinline webkit-playsinline autoplay muted></video>
     <canvas id="out"></canvas>
   </div>
-
   <div class="status-card" id="st">Bấm nút màu xanh <b>"BẬT CAMERA BẮT ĐẦU"</b> ở trên để mở camera iPhone.</div>
   <div class="btn-row" id="proto-row"></div>
   <div class="grid-pts" id="pt-list"></div>
 
-  <script src="https://jsdelivr.net" crossorigin="anonymous" async></script>
-  <script src="https://jsdelivr.net" crossorigin="anonymous" async></script>
-
   <script>
+    const CDN_BASE = "https://jsdelivr.net";
+    function loadScript(src) {
+      return new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.crossOrigin = "anonymous";
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
     const HAND_DB = {
       hop_coc:   { name: "Hợp Cốc",   code: "LI4",  side: "back", desc: "Giảm đau đầu, đau răng, đau cổ vai gáy, tăng đề kháng." },
       hau_khe:   { name: "Hậu Khê",   code: "SI3",  side: "back", desc: "Trị cứng cổ gáy, đau thắt lưng cấp, tê mỏi cánh tay." },
@@ -93,55 +99,74 @@
       that_lung: { title: "▶ Đau Mỏi Thắt Lưng", pts: ["than_du_L", "than_du_R", "menh_mon"] }
     };
 
+    const HAND_EDGES = [
+      [0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],
+      [5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],
+      [13,17],[17,18],[18,19],[19,20],[0,17]
+    ];
+
     let currentMode = "hand", facingMode = "environment", currentStream = null;
     let activeKeys = Object.keys(HAND_DB), focusedKey = null, demoTimer = null, prevLm = {};
     let handsModel = null, poseModel = null, isBusy = false, loopStarted = false;
 
-    const vid = document.getElementById('vid'), canvas = document.getElementById('out'), ctx = canvas.getContext('2d');
-    const st = document.getElementById('st'), badge = document.getElementById('side-badge');
-    const ptList = document.getElementById('pt-list'), protoRow = document.getElementById('proto-row');
+    const vid = document.getElementById("vid");
+    const canvas = document.getElementById("out");
+    const ctx = canvas.getContext("2d");
+    const st = document.getElementById("st");
+    const badge = document.getElementById("side-badge");
+    const ptList = document.getElementById("pt-list");
+    const protoRow = document.getElementById("proto-row");
 
     function smooth(k, x, y) {
-      if (!prevLm[k]) prevLm[k] = { x, y };
-      else { prevLm[k].x = 0.35 * x + 0.65 * prevLm[k].x; prevLm[k].y = 0.35 * y + 0.65 * prevLm[k].y; }
+      if (!prevLm[k]) prevLm[k] = { x: x, y: y };
+      else {
+        prevLm[k].x = 0.35 * x + 0.65 * prevLm[k].x;
+        prevLm[k].y = 0.35 * y + 0.65 * prevLm[k].y;
+      }
       return prevLm[k];
     }
 
     function renderControls() {
-      clearInterval(demoTimer); focusedKey = null; ptList.innerHTML = ""; protoRow.innerHTML = "";
+      clearInterval(demoTimer);
+      focusedKey = null;
+      ptList.innerHTML = "";
+      protoRow.innerHTML = "";
       const db = (currentMode === "hand") ? HAND_DB : BACK_DB;
       const protos = (currentMode === "hand") ? HAND_PROTOS : BACK_PROTOS;
       activeKeys = Object.keys(db);
 
       Object.keys(protos).forEach(pid => {
-        const btn = document.createElement('button');
-        btn.className = 'btn-proto'; btn.id = 'proto-' + pid; btn.innerText = protos[pid].title;
-        btn.onclick = () => startDemo(pid); protoRow.appendChild(btn);
+        const btn = document.createElement("button");
+        btn.className = "btn-proto";
+        btn.id = "proto-" + pid;
+        btn.innerText = protos[pid].title;
+        btn.onclick = () => startDemo(pid);
+        protoRow.appendChild(btn);
       });
 
-      const allBtn = document.createElement('button');
-      allBtn.className = 'btn-proto active'; allBtn.id = 'proto-all'; allBtn.innerText = "👁 Hiện tất cả";
-      allBtn.onclick = () => showAll(); protoRow.appendChild(allBtn);
+      const allBtn = document.createElement("button");
+      allBtn.className = "btn-proto active";
+      allBtn.id = "proto-all";
+      allBtn.innerText = "👁 Hiện tất cả";
+      allBtn.onclick = () => showAll();
+      protoRow.appendChild(allBtn);
 
       Object.keys(db).forEach(k => {
-        const btn = document.createElement('button');
-        btn.className = 'btn-pt'; btn.id = 'btn-' + k;
-        btn.innerHTML = `${db[k].name} <span>${db[k].code}</span>`;
-        btn.onclick = () => focusPoint(k); ptList.appendChild(btn);
+        const btn = document.createElement("button");
+        btn.className = "btn-pt";
+        btn.id = "btn-" + k;
+        btn.innerHTML = db[k].name + " <span>" + db[k].code + "</span>";
+        btn.onclick = () => focusPoint(k);
+        ptList.appendChild(btn);
       });
     }
 
     function updateHighlightUI(activeProtoId) {
-      document.querySelectorAll('.btn-proto').forEach(b => b.classList.remove('active'));
-      if (activeProtoId && document.getElementById('proto-' + activeProtoId)) document.getElementById('proto-' + activeProtoId).classList.add('active');
-      document.querySelectorAll('.btn-pt').forEach(b => b.classList.remove('selected'));
-      if (focusedKey && document.getElementById('btn-' + focusedKey)) document.getElementById('btn-' + focusedKey).classList.add('selected');
-    }
-
-    function focusPoint(k) {
-      clearInterval(demoTimer);
-      const db = (currentMode === "hand") ? HAND_DB : BACK_DB;
-      activeKeys = [k]; focusedKey = k; updateHighlightUI(null);
-      const sideText = (currentMode === "hand") ? (db[k].side === "back" ? " • Mu Bàn Tay" : " • Lòng Bàn Tay") : "";
+      document.querySelectorAll(".btn-proto").forEach(b => b.classList.remove("active"));
+      if (activeProtoId && document.getElementById("proto-" + activeProtoId)) {
+        document.getElementById("proto-" + activeProtoId).classList.add("active");
+      }
+      document.querySelectorAll(".btn-pt").forEach(b => b.classList.remove("selected"));
+      if (focusedKey && document.getElementById("btn-" + focusedKey)) {
 
 
