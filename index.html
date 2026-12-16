@@ -9,9 +9,9 @@
     body { background: #090d16; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif; margin: 0; padding: 10px; text-align: center; }
     .header { max-width: 500px; margin: 0 auto 8px auto; display: flex; justify-content: space-between; align-items: center; }
     .header h3 { color: #38bdf8; margin: 0; font-size: 16px; }
-    .btn-cam { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; padding: 6px 12px; border-radius: 20px; font-weight: 600; font-size: 12px; }
+    .btn-cam { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; padding: 6px 12px; border-radius: 20px; font-weight: 600; font-size: 12px; cursor: pointer; }
     .mode-tabs { display: flex; gap: 8px; max-width: 500px; margin: 0 auto 8px auto; background: #1e293b; padding: 4px; border-radius: 10px; }
-    .tab-btn { flex: 1; padding: 9px; border: none; border-radius: 7px; background: transparent; color: #94a3b8; font-weight: 700; font-size: 13px; }
+    .tab-btn { flex: 1; padding: 9px; border: none; border-radius: 7px; background: transparent; color: #94a3b8; font-weight: 700; font-size: 13px; cursor: pointer; }
     .tab-btn.active { background: #0284c7; color: #fff; }
     .cam-wrap { position: relative; width: 100%; max-width: 500px; margin: 0 auto; border: 2px solid #1e293b; border-radius: 12px; overflow: hidden; background: #0f172a; aspect-ratio: 3/4; display: flex; align-items: center; justify-content: center; }
     video, canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -19,21 +19,21 @@
     canvas { z-index: 2; pointer-events: none; }
     .mirror { transform: scaleX(-1); }
     .start-overlay { position: relative; z-index: 10; padding: 20px; }
-    .btn-start { background: #22c55e; color: #000; border: none; padding: 15px 26px; border-radius: 30px; font-size: 15px; font-weight: 800; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4); }
+    .btn-start { background: #22c55e; color: #000; border: none; padding: 15px 26px; border-radius: 30px; font-size: 15px; font-weight: 800; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4); cursor: pointer; }
     .badge-side { position: absolute; top: 8px; left: 8px; z-index: 5; background: rgba(15, 23, 42, 0.85); color: #38bdf8; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
     .status-card { max-width: 500px; margin: 8px auto; padding: 10px 12px; background: #131c2e; color: #e2e8f0; border-radius: 8px; border-left: 4px solid #22c55e; font-size: 13px; text-align: left; line-height: 1.4; }
     .status-card b { color: #4ade80; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 6px; max-width: 500px; margin: 6px auto; }
-    .btn-proto { background: #1e293b; color: #38bdf8; border: 1px solid #0284c7; padding: 8px; border-radius: 8px; font-weight: 600; font-size: 12px; flex: 1 1 48%; }
+    .btn-proto { background: #1e293b; color: #38bdf8; border: 1px solid #0284c7; padding: 8px; border-radius: 8px; font-weight: 600; font-size: 12px; flex: 1 1 48%; cursor: pointer; }
     .btn-proto.active { background: #0284c7; color: #fff; }
     .grid-pts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-width: 500px; margin: 6px auto 15px auto; }
-    .btn-pt { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 8px; padding: 9px; font-size: 12.5px; text-align: left; display: flex; justify-content: space-between; }
+    .btn-pt { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 8px; padding: 9px; font-size: 12.5px; text-align: left; display: flex; justify-content: space-between; cursor: pointer; }
     .btn-pt.selected { background: rgba(220, 38, 38, 0.3); color: #fca5a5; border-color: #ef4444; font-weight: 700; }
   </style>
 </head>
 <body>
   <div class="header">
-    <h3>ĐỊNH VỊ HUYỆT ĐẠO AR</h3>
+    <h3>ĐỊNH VỊ HUYỆT ĐẠO AR v3</h3>
     <button class="btn-cam" id="btnSwitch">🔄 Đổi Camera</button>
   </div>
   <div class="mode-tabs">
@@ -48,125 +48,142 @@
     <video id="vid" playsinline webkit-playsinline autoplay muted></video>
     <canvas id="out"></canvas>
   </div>
-  <div class="status-card" id="st">Bấm nút màu xanh <b>"BẬT CAMERA BẮT ĐẦU"</b> ở trên để mở camera iPhone.</div>
+  <div class="status-card" id="st">Bấm nút màu xanh <b>"BẬT CAMERA BẮT ĐẦU"</b> ở trên để mở camera.</div>
   <div class="btn-row" id="proto-row"></div>
   <div class="grid-pts" id="pt-list"></div>
 
   <script>
-    const CDN_BASE = "https://jsdelivr.net";
-    function loadScript(src) {
-      return new Promise((resolve) => {
-        const s = document.createElement("script");
-        s.src = src;
-        s.crossOrigin = "anonymous";
-        s.onload = () => resolve(true);
-        s.onerror = () => resolve(false);
-        document.head.appendChild(s);
-      });
-    }
+    const H_DATA = [
+      ["hop_coc", "Hợp Cốc", "LI4", "back", "Giảm đau đầu, đau răng, đau cổ vai gáy, tăng đề kháng."],
+      ["hau_khe", "Hậu Khê", "SI3", "back", "Trị cứng cổ gáy, đau thắt lưng cấp, tê mỏi cánh tay."],
+      ["trung_chu", "Trung Chử", "TE3", "back", "Giảm ù tai, đau đầu thái dương, mỏi khớp ngón tay."],
+      ["duong_tri", "Dương Trì", "TE4", "back", "Thư giãn gân cơ cổ tay, giảm lạnh bàn tay."],
+      ["lao_cung", "Lao Cung", "PC8", "palm", "Thanh tâm hỏa, giảm hồi hộp, căng thẳng, mất ngủ."],
+      ["ngu_te", "Ngư Tế", "LU10", "palm", "Thanh phế nhiệt, giảm ho khan, đau rát họng."],
+      ["than_mon", "Thần Môn", "HT7", "palm", "An thần, dưỡng tâm, giúp dễ đi vào giấc ngủ sâu."],
+      ["dai_lang", "Đại Lăng", "PC7", "palm", "Giảm đau tức ngực, hồi hộp, hội chứng ống cổ tay."]
+    ];
 
-    const HAND_DB = {
-      hop_coc:   { name: "Hợp Cốc",   code: "LI4",  side: "back", desc: "Giảm đau đầu, đau răng, đau cổ vai gáy, tăng đề kháng." },
-      hau_khe:   { name: "Hậu Khê",   code: "SI3",  side: "back", desc: "Trị cứng cổ gáy, đau thắt lưng cấp, tê mỏi cánh tay." },
-      trung_chu: { name: "Trung Chử", code: "TE3",  side: "back", desc: "Giảm ù tai, đau đầu vùng thái dương, mỏi khớp ngón tay." },
-      duong_tri: { name: "Dương Trì", code: "TE4",  side: "back", desc: "Thư giãn gân cơ cổ tay, giảm lạnh bàn tay." },
-      lao_cung:  { name: "Lao Cung",  code: "PC8",  side: "palm", desc: "Thanh tâm hỏa, giảm hồi hộp, căng thẳng, mất ngủ." },
-      ngu_te:    { name: "Ngư Tế",    code: "LU10", side: "palm", desc: "Thanh phế nhiệt, giảm ho khan, đau rát họng." },
-      than_mon:  { name: "Thần Môn",  code: "HT7",  side: "palm", desc: "An thần, dưỡng tâm, giúp dễ đi vào giấc ngủ sâu." },
-      dai_lang:  { name: "Đại Lăng",  code: "PC7",  side: "palm", desc: "Giảm đau tức ngực, hồi hộp, hội chứng ống cổ tay." }
+    const B_DATA = [
+      ["dai_chuy", "Đại Chùy", "GV14", 0.00, 0.0, "Giải cảm, hạ sốt, giảm đau cứng cổ vai gáy."],
+      ["menh_mon", "Mệnh Môn", "GV4", 0.82, 0.0, "Bổ nguyên khí, cứu ngải làm ấm vùng thắt lưng."],
+      ["phe_du_L", "Phế Du (T)", "BL13", 0.16, -1.5, "Bổ phế khí, giảm ho, đau mỏi lưng trên bên trái."],
+      ["phe_du_R", "Phế Du (P)", "BL13", 0.16, 1.5, "Bổ phế khí, giảm ho, đau mỏi lưng trên bên phải."],
+      ["tam_du_L", "Tâm Du (T)", "BL15", 0.28, -1.5, "An thần, dưỡng tâm, trị mất ngủ, hồi hộp."],
+      ["tam_du_R", "Tâm Du (P)", "BL15", 0.28, 1.5, "An thần, dưỡng tâm, trị mất ngủ, hồi hộp."],
+      ["can_du_L", "Can Du (T)", "BL18", 0.50, -1.5, "Sơ can lý khí, sáng mắt, giảm đau hông sườn."],
+      ["can_du_R", "Can Du (P)", "BL18", 0.50, 1.5, "Sơ can lý khí, sáng mắt, giảm đau hông sườn."],
+      ["than_du_L", "Thận Du (T)", "BL23", 0.82, -1.5, "Bổ thận tráng dương, chủ trị đau mỏi thắt lưng."],
+      ["than_du_R", "Thận Du (P)", "BL23", 0.82, 1.5, "Bổ thận tráng dương, chủ trị đau mỏi thắt lưng."]
+    ];
+
+    const PROTOS = {
+      hand: [
+        ["dau_dau", "▶ Giảm Đau Đầu / Cảm", ["hop_coc", "trung_chu", "hau_khe"]],
+        ["an_than", "▶ Giảm Căng Thẳng", ["lao_cung", "than_mon", "dai_lang"]]
+      ],
+      back: [
+        ["co_vai", "▶ Đau Cổ Vai Gáy", ["dai_chuy", "phe_du_L", "phe_du_R", "tam_du_L", "tam_du_R"]],
+        ["that_lung", "▶ Đau Mỏi Thắt Lưng", ["than_du_L", "than_du_R", "menh_mon"]]
+      ]
     };
 
-    const HAND_PROTOS = {
-      dau_dau: { title: "▶ Giảm Đau Đầu / Cảm", pts: ["hop_coc", "trung_chu", "hau_khe"] },
-      an_than: { title: "▶ Giảm Căng Thẳng", pts: ["lao_cung", "than_mon", "dai_lang"] }
-    };
-
-    const BACK_DB = {
-      dai_chuy:  { name: "Đại Chùy",    code: "GV14", ry: 0.00, cx:  0.0, desc: "Giải cảm, hạ sốt, giảm đau cứng cổ vai gáy." },
-      menh_mon:  { name: "Mệnh Môn",    code: "GV4",  ry: 0.82, cx:  0.0, desc: "Bổ nguyên khí, cứu ngải làm ấm vùng thắt lưng." },
-      phe_du_L:  { name: "Phế Du (T)",  code: "BL13", ry: 0.16, cx: -1.5, desc: "Bổ phế khí, giảm ho, đau mỏi lưng trên bên trái." },
-      phe_du_R:  { name: "Phế Du (P)",  code: "BL13", ry: 0.16, cx:  1.5, desc: "Bổ phế khí, giảm ho, đau mỏi lưng trên bên phải." },
-      tam_du_L:  { name: "Tâm Du (T)",  code: "BL15", ry: 0.28, cx: -1.5, desc: "An thần, dưỡng tâm, trị mất ngủ, hồi hộp." },
-      tam_du_R:  { name: "Tâm Du (P)",  code: "BL15", ry: 0.28, cx:  1.5, desc: "An thần, dưỡng tâm, trị mất ngủ, hồi hộp." },
-      can_du_L:  { name: "Can Du (T)",  code: "BL18", ry: 0.50, cx: -1.5, desc: "Sơ can lý khí, sáng mắt, giảm đau hông sườn." },
-      can_du_R:  { name: "Can Du (P)",  code: "BL18", ry: 0.50, cx:  1.5, desc: "Sơ can lý khí, sáng mắt, giảm đau hông sườn." },
-      than_du_L: { name: "Thận Du (T)", code: "BL23", ry: 0.82, cx: -1.5, desc: "Bổ thận tráng dương, chủ trị đau mỏi thắt lưng." },
-      than_du_R: { name: "Thận Du (P)", code: "BL23", ry: 0.82, cx:  1.5, desc: "Bổ thận tráng dương, chủ trị đau mỏi thắt lưng." }
-    };
-
-    const BACK_PROTOS = {
-      co_vai:    { title: "▶ Đau Cổ Vai Gáy", pts: ["dai_chuy", "phe_du_L", "phe_du_R", "tam_du_L", "tam_du_R"] },
-      that_lung: { title: "▶ Đau Mỏi Thắt Lưng", pts: ["than_du_L", "than_du_R", "menh_mon"] }
-    };
-
-    const HAND_EDGES = [
+    const EDGES = [
       [0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],
       [5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],
       [13,17],[17,18],[18,19],[19,20],[0,17]
     ];
 
-    let currentMode = "hand", facingMode = "environment", currentStream = null;
-    let activeKeys = Object.keys(HAND_DB), focusedKey = null, demoTimer = null, prevLm = {};
-    let handsModel = null, poseModel = null, isBusy = false, loopStarted = false;
+    let mode = "hand", facing = "environment", stream = null;
+    let activeKeys = [], focusedKey = null, timer = null, prev = {};
+    let handsAI = null, poseAI = null, busy = false, looping = false;
 
     const vid = document.getElementById("vid");
-    const canvas = document.getElementById("out");
-    const ctx = canvas.getContext("2d");
+    const cvs = document.getElementById("out");
+    const ctx = cvs.getContext("2d");
     const st = document.getElementById("st");
     const badge = document.getElementById("side-badge");
     const ptList = document.getElementById("pt-list");
     const protoRow = document.getElementById("proto-row");
 
+    function getList() { return mode === "hand" ? H_DATA : B_DATA; }
+    function findItem(k) { return getList().find(x => x.at(0) === k); }
+
     function smooth(k, x, y) {
-      if (!prevLm[k]) prevLm[k] = { x: x, y: y };
+      if (!prev[k]) prev[k] = { x: x, y: y };
       else {
-        prevLm[k].x = 0.35 * x + 0.65 * prevLm[k].x;
-        prevLm[k].y = 0.35 * y + 0.65 * prevLm[k].y;
+        prev[k].x = 0.35 * x + 0.65 * prev[k].x;
+        prev[k].y = 0.35 * y + 0.65 * prev[k].y;
       }
-      return prevLm[k];
+      return prev[k];
     }
 
-    function renderControls() {
-      clearInterval(demoTimer);
+    function renderUI() {
+      clearInterval(timer);
       focusedKey = null;
       ptList.innerHTML = "";
       protoRow.innerHTML = "";
-      const db = (currentMode === "hand") ? HAND_DB : BACK_DB;
-      const protos = (currentMode === "hand") ? HAND_PROTOS : BACK_PROTOS;
-      activeKeys = Object.keys(db);
+      const list = getList();
+      activeKeys = list.map(x => x.at(0));
 
-      Object.keys(protos).forEach(pid => {
-        const btn = document.createElement("button");
-        btn.className = "btn-proto";
-        btn.id = "proto-" + pid;
-        btn.innerText = protos[pid].title;
-        btn.onclick = () => startDemo(pid);
-        protoRow.appendChild(btn);
+      PROTOS[mode].forEach(p => {
+        const b = document.createElement("button");
+        b.className = "btn-proto";
+        b.id = "p-" + p.at(0);
+        b.textContent = p.at(1);
+        b.onclick = () => runDemo(p);
+        protoRow.appendChild(b);
       });
 
-      const allBtn = document.createElement("button");
-      allBtn.className = "btn-proto active";
-      allBtn.id = "proto-all";
-      allBtn.innerText = "👁 Hiện tất cả";
-      allBtn.onclick = () => showAll();
-      protoRow.appendChild(allBtn);
+      const allB = document.createElement("button");
+      allB.className = "btn-proto active";
+      allB.id = "p-all";
+      allB.textContent = "👁 Hiện tất cả";
+      allB.onclick = showAll;
+      protoRow.appendChild(allB);
 
-      Object.keys(db).forEach(k => {
-        const btn = document.createElement("button");
-        btn.className = "btn-pt";
-        btn.id = "btn-" + k;
-        btn.innerHTML = db[k].name + " <span>" + db[k].code + "</span>";
-        btn.onclick = () => focusPoint(k);
-        ptList.appendChild(btn);
+      list.forEach(item => {
+        const b = document.createElement("button");
+        b.className = "btn-pt";
+        b.id = "b-" + item.at(0);
+        b.innerHTML = item.at(1) + " <span>" + item.at(2) + "</span>";
+        b.onclick = () => pickPoint(item.at(0));
+        ptList.appendChild(b);
       });
     }
 
-    function updateHighlightUI(activeProtoId) {
-      document.querySelectorAll(".btn-proto").forEach(b => b.classList.remove("active"));
-      if (activeProtoId && document.getElementById("proto-" + activeProtoId)) {
-        document.getElementById("proto-" + activeProtoId).classList.add("active");
-      }
-      document.querySelectorAll(".btn-pt").forEach(b => b.classList.remove("selected"));
-      if (focusedKey && document.getElementById("btn-" + focusedKey)) {
+    function syncBtnStyle(pid) {
+      document.querySelectorAll(".btn-proto").forEach(el => el.classList.remove("active"));
+      if (pid && document.getElementById("p-" + pid)) document.getElementById("p-" + pid).classList.add("active");
+      document.querySelectorAll(".btn-pt").forEach(el => el.classList.remove("selected"));
+      if (focusedKey && document.getElementById("b-" + focusedKey)) document.getElementById("b-" + focusedKey).classList.add("selected");
+    }
 
+    function pickPoint(k) {
+      clearInterval(timer);
+      const it = findItem(k);
+      if (!it) return;
+      activeKeys = [k];
+      focusedKey = k;
+      syncBtnStyle(null);
+      const side = mode === "hand" ? (it.at(3) === "back" ? " • Mu Bàn Tay" : " • Lòng Bàn Tay") : "";
+      st.innerHTML = "🎯 <b>" + it.at(1) + " (" + it.at(2) + ")" + side + "</b> - " + (mode === "hand" ? it.at(4) : it.at(5));
+    }
 
+    function showAll() {
+      clearInterval(timer);
+      activeKeys = getList().map(x => x.at(0));
+      focusedKey = null;
+      syncBtnStyle("all");
+      st.innerHTML = mode === "hand"
+        ? "✋ <b>Sẵn sàng soi bàn tay:</b> Đưa mu tay hoặc lòng bàn tay vào trước camera."
+        : "🧍 <b>Sẵn sàng soi vùng lưng:</b> Hướng camera lấy trọn từ vai xuống hông.";
+    }
+
+    function runDemo(p) {
+      clearInterval(timer);
+      const pts = p.at(2);
+      activeKeys = pts;
+      let i = 0;
+      const tick = () => {
+        const k = pts.at(i);
