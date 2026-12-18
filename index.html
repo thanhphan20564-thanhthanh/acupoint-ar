@@ -3,110 +3,172 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Huyệt Đạo Bàn Tay AR</title>
+  <title>Kinh Lạc Toàn Thân AR - Thanh Thành</title>
+  <style>
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { background:#090d16; color:#f8fafc; font-family:-apple-system,sans-serif; margin:0; padding:10px; text-align:center; }
+    .top { display:flex; justify-content:space-between; align-items:center; max-width:480px; margin:0 auto 6px; }
+    .tabs { display:flex; gap:4px; max-width:480px; margin:0 auto 8px; overflow-x:auto; background:#1e293b; padding:4px; border-radius:10px; }
+    .tab { flex:1; white-space:nowrap; padding:8px 6px; border:none; border-radius:7px; background:transparent; color:#94a3b8; font-weight:bold; font-size:11.5px; }
+    .tab.on { background:#0284c7; color:#fff; }
+    .box { position:relative; width:100%; max-width:480px; margin:0 auto; aspect-ratio:3/4; background:#000; border:2px solid #38bdf8; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+    video, canvas { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; }
+    canvas { pointer-events:none; }
+    .mir { transform:scaleX(-1); }
+    .bdg { position:absolute; top:8px; left:8px; z-index:5; background:rgba(15,23,42,0.85); color:#38bdf8; padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:bold; }
+    .st { max-width:480px; margin:8px auto; padding:10px; background:#131c2e; border-left:4px solid #22c55e; border-radius:6px; font-size:12.5px; text-align:left; line-height:1.4; }
+    .grd { display:grid; grid-template-columns:1fr 1fr; gap:6px; max-width:480px; margin:8px auto 15px; }
+    .btn { background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:9px; border-radius:6px; font-size:12px; text-align:left; }
+    .btn.sel { background:#991b1b; border-color:#ef4444; color:#fff; font-weight:bold; }
+  </style>
 </head>
-<body style="background:#0f172a; color:#fff; text-align:center; font-family:sans-serif; padding:10px; margin:0;">
-  <h3 style="color:#38bdf8; margin:4px 0 8px;">ĐỊNH VỊ HUYỆT ĐẠO BÀN TAY AR</h3>
-  <button id="btn" style="padding:13px 26px; font-size:15px; background:#22c55e; color:#000; border:none; border-radius:25px; font-weight:bold;">
-    📷 BẤM MỞ CAMERA
-  </button>
-  <p id="log" style="color:#facc15; font-size:13.5px; margin:8px 0;">Bấm nút xanh để mở camera...</p>
-
-  <div style="position:relative; width:100%; max-width:450px; margin:0 auto; aspect-ratio:3/4; background:#000; border:2px solid #38bdf8; border-radius:10px; overflow:hidden;">
-    <video id="v" playsinline webkit-playsinline autoplay muted style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover;"></video>
-    <canvas id="c" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; pointer-events:none;"></canvas>
+<body>
+  <div class="top">
+    <b style="color:#38bdf8;font-size:14px;">🧬 KINH LẠC TOÀN THÂN AR</b>
+    <button id="bCam" style="background:#f59e0b;border:none;padding:5px 11px;border-radius:15px;font-weight:bold;font-size:12px;">🔄 Đổi Cam</button>
   </div>
 
-  <div id="info" style="max-width:450px; margin:8px auto; padding:10px; background:#1e293b; border-left:4px solid #38bdf8; border-radius:6px; font-size:13px; text-align:left;">
-    Chạm vào tên huyệt bên dưới để xem công dụng:
+  <div class="tabs">
+    <button class="tab on" data-m="face">😊 Đầu Mặt</button>
+    <button class="tab" data-m="front">🫁 Ngực Bụng</button>
+    <button class="tab" data-m="back">🧍 Vùng Lưng</button>
+    <button class="tab" data-m="arm">💪 Tay</button>
+    <button class="tab" data-m="leg">🦵 Chân</button>
   </div>
-  <div id="btns" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; max-width:450px; margin:8px auto;"></div>
+
+  <div class="box">
+    <div class="bdg" id="bdg">Sẵn sàng</div>
+    <button id="bStart" style="z-index:10;background:#22c55e;border:none;padding:15px 25px;border-radius:25px;font-size:15px;font-weight:bold;">📷 BẤM MỞ CAMERA</button>
+    <video id="v" playsinline webkit-playsinline autoplay muted></video>
+    <canvas id="c"></canvas>
+  </div>
+
+  <div class="st" id="st">Bấm nút xanh <b>BẤM MỞ CAMERA</b> để bắt đầu định vị kinh lạc toàn thân.</div>
+  <div class="grd" id="grd"></div>
 
   <script>
-    const DB = [
-      ["hop_coc", "Hợp Cốc (LI4)", "Giảm đau đầu, đau răng, đau cổ vai gáy, tăng đề kháng."],
-      ["hau_khe", "Hậu Khê (SI3)", "Trị cứng cổ gáy, đau thắt lưng cấp, tê mỏi cánh tay."],
-      ["duong_tri", "Dương Trì (TE4)", "Thư giãn gân cơ cổ tay, giảm lạnh bàn tay."],
-      ["lao_cung", "Lao Cung (PC8)", "Thanh tâm hỏa, giảm hồi hộp, căng thẳng, mất ngủ."],
-      ["than_mon", "Thần Môn (HT7)", "An thần, dưỡng tâm, giúp dễ đi vào giấc ngủ sâu."],
-      ["dai_lang", "Đại Lăng (PC7)", "Giảm đau tức ngực, hồi hộp, hội chứng ống cổ tay."]
-    ];
+    const DB = {
+      face: [
+        ["an_duong", "Ấn Đường", "Định thần, giảm đau đầu vùng trán, nghẹt mũi."],
+        ["thai_duong_L", "Thái Dương (T)", "Giảm đau nửa đầu, mỏi mắt, căng thẳng thần kinh."],
+        ["thai_duong_R", "Thái Dương (P)", "Giảm đau nửa đầu, mỏi mắt, căng thẳng thần kinh."],
+        ["nghinh_huong_L", "Nghinh Hương (T)", "Thông mũi, trị viêm xoang, liệt dây thần kinh VII."],
+        ["nghinh_huong_R", "Nghinh Hương (P)", "Thông mũi, trị viêm xoang, liệt dây thần kinh VII."],
+        ["nhan_trung", "Nhân Trung", "Cấp cứu ngất xỉu, tỉnh thần, giảm co cứng hàm."]
+      ],
+      front: [
+        ["thien_dot", "Thiên Đột (CV22)", "Giảm ho, hen suyễn, đau rát họng, tức ngực."],
+        ["dan_trung", "Đản Trung (CV17)", "Khoan hung lý khí, giảm hồi hộp, khó thở, đau ngực."],
+        ["trung_quan", "Trung Quản (CV12)", "Hòa vị kiện tỳ, trị đau dạ dày, đầy hơi, khó tiêu."],
+        ["thien_xu_L", "Thiên Xu (T)", "Điều hòa đại trường, trị đau bụng, rối loạn tiêu hóa."],
+        ["thien_xu_R", "Thiên Xu (P)", "Điều hòa đại trường, trị đau bụng, rối loạn tiêu hóa."],
+        ["khi_hai", "Khí Hải (CV6)", "Bổ nguyên khí, trị suy nhược cơ thể, đau bụng kinh."]
+      ],
+      back: [
+        ["dai_chuy", "Đại Chùy (GV14)", "Giải cảm, hạ sốt, giảm đau cứng cổ vai gáy."],
+        ["phe_du_L", "Phế Du (T)", "Bổ phế khí, giảm ho, đau mỏi lưng trên."],
+        ["phe_du_R", "Phế Du (P)", "Bổ phế khí, giảm ho, đau mỏi lưng trên."],
+        ["tam_du_L", "Tâm Du (T)", "An thần, dưỡng tâm, trị mất ngủ, hồi hộp."],
+        ["tam_du_R", "Tâm Du (P)", "An thần, dưỡng tâm, trị mất ngủ, hồi hộp."],
+        ["than_du_L", "Thận Du (T)", "Bổ thận tráng dương, chủ trị đau mỏi thắt lưng."],
+        ["than_du_R", "Thận Du (P)", "Bổ thận tráng dương, chủ trị đau mỏi thắt lưng."],
+        ["menh_mon", "Mệnh Môn (GV4)", "Bổ nguyên khí, cứu ngải làm ấm vùng thắt lưng."]
+      ],
+      arm: [
+        ["khuc_tri", "Khúc Trì (LI11)", "Thanh nhiệt, hạ sốt, giảm đau khớp khuỷu tay, dị ứng."],
+        ["noi_quan", "Nội Quan (PC6)", "An thần, giảm buồn nôn, say tàu xe, đau tức ngực."],
+        ["hop_coc", "Hợp Cốc (LI4)", "Giảm đau đầu, đau răng, đau cổ vai gáy, tăng đề kháng."],
+        ["lao_cung", "Lao Cung (PC8)", "Thanh tâm hỏa, giảm hồi hộp, căng thẳng, mất ngủ."],
+        ["than_mon", "Thần Môn (HT7)", "Dưỡng tâm an thần, cải thiện giấc ngủ sâu."]
+      ],
+      leg: [
+        ["huyet_hai", "Huyết Hải (SP10)", "Hoạt huyết hóa ứ, giảm đau khớp gối, điều kinh."],
+        ["tuc_tam_ly", "Túc Tam Lý (ST36)", "Bổ khí huyết, kiện tỳ vị, tăng cường sức khỏe toàn thân."],
+        ["tam_am_giao", "Tam Âm Giao (SP6)", "Bổ Can Tỳ Thận, điều hòa nội tiết, trị mất ngủ."],
+        ["thai_xung", "Thái Xung (LR3)", "Sơ can giải uất, hạ huyết áp, giảm đau đầu chóng mặt."]
+      ]
+    };
 
-    const log = document.getElementById("log"), v = document.getElementById("v"), c = document.getElementById("c"), ctx = c.getContext("2d");
-    const info = document.getElementById("info"), btns = document.getElementById("btns");
-    let sel = null;
+    const HINTS = {
+      face: "😊 Đưa khuôn mặt vào khung camera (khoảng cách 30–50cm).",
+      front: "🫁 Đứng/ngồi quay mặt trước vào camera (lấy trọn từ cổ đến hông).",
+      back: "🧍 Quay lưng vào camera (lấy trọn từ vai xuống hông).",
+      arm: "💪 Đưa cánh tay và bàn tay vào trước camera.",
+      leg: "🦵 Đưa chân (từ đầu gối xuống bàn chân) vào khung camera."
+    };
 
-    DB.forEach(it => {
-      const b = document.createElement("button");
-      b.textContent = it.at(1);
-      b.style.cssText = "padding:9px; background:#334155; color:#fff; border:1px solid #475569; border-radius:6px; font-size:13px;";
-      b.onclick = () => { sel = it.at(0); info.innerHTML = "🎯 <b>" + it.at(1) + ":</b> " + it.at(2); };
-      btns.appendChild(b);
+    let mode = "face", facing = "user", stream = null, focus = null, prev = {};
+    const v = document.getElementById("v"), c = document.getElementById("c"), ctx = c.getContext("2d");
+    const st = document.getElementById("st"), bdg = document.getElementById("bdg"), grd = document.getElementById("grd");
+
+    function sm(k, x, y) {
+      if (!prev[k]) prev[k] = {x, y};
+      else { prev[k].x = 0.35*x + 0.65*prev[k].x; prev[k].y = 0.35*y + 0.65*prev[k].y; }
+      return prev[k];
+    }
+
+    function renderUI() {
+      focus = null; grd.innerHTML = "";
+      const all = document.createElement("button");
+      all.className = "btn sel"; all.id = "b-all"; all.textContent = "👁 Hiện tất cả huyệt";
+      all.onclick = () => { focus = null; syncSel("all"); st.innerHTML = HINTS[mode]; };
+      grd.appendChild(all);
+
+      DB[mode].forEach(it => {
+        const b = document.createElement("button");
+        b.className = "btn"; b.id = "b-" + it[0]; b.textContent = it[1];
+        b.onclick = () => { focus = it[0]; syncSel(focus); st.innerHTML = "🎯 <b>" + it[1] + ":</b> " + it[2]; };
+        grd.appendChild(b);
+      });
+      st.innerHTML = HINTS[mode];
+    }
+
+    function syncSel(id) {
+      document.querySelectorAll(".btn").forEach(e => e.classList.remove("sel"));
+      const el = document.getElementById("b-" + id);
+      if (el) el.classList.add("sel");
+    }
+
+    document.querySelectorAll(".tab").forEach(t => {
+      t.onclick = () => {
+        mode = t.dataset.m; prev = {};
+        document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
+        t.classList.add("on");
+        renderUI();
+        if (window.ensureAI) window.ensureAI(mode);
+      };
     });
 
-    document.getElementById("btn").onclick = async () => {
-      log.innerText = "1. Đang mở camera iPhone...";
+    document.getElementById("bStart").onclick = async () => {
+      bdg.textContent = "Đang mở camera...";
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
         v.srcObject = stream; await v.play();
-        document.getElementById("btn").style.display = "none";
-        log.innerText = "2. Camera đã bật! Đang nạp AI (đợi 3-5s)...";
-        if (window.startAI) window.startAI();
-      } catch (err) { log.innerText = "LỖI CAMERA: " + err.name; }
+        document.getElementById("bStart").style.display = "none";
+        v.classList.toggle("mir", facing === "user"); c.classList.toggle("mir", facing === "user");
+        if (window.bootAll) window.bootAll();
+      } catch (e) { st.innerHTML = "⚠️ Lỗi Camera: " + e.message; }
     };
+
+    document.getElementById("bCam").onclick = () => { facing = facing === "environment" ? "user" : "environment"; document.getElementById("bStart").click(); };
+    renderUI();
   </script>
 
   <script type="module">
     const CDN = atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVkaWFwaXBlL3Rhc2tzLXZpc2lvbkAwLjEwLjE0");
-    const MODEL = atob("aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL21lZGlhcGlwZS1tb2RlbHMvaGFuZF9sYW5kbWFya2VyL2hhbmRfbGFuZG1hcmtlci9mbG9hdDE2LzEvaGFuZF9sYW5kbWFya2VyLnRhc2s=");
+    const BASE_M = atob("aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL21lZGlhcGlwZS1tb2RlbHMv");
+    const M_FACE = BASE_M + "face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+    const M_POSE = BASE_M + "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+    const M_HAND = BASE_M + "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
 
-    window.startAI = async () => {
-      try {
-        const mod = await import(CDN + "/vision_bundle.mjs");
-        const vision = await mod.FilesetResolver.forVisionTasks(CDN + "/wasm");
-        const handLandmarker = await mod.HandLandmarker.createFromOptions(vision, {
-          baseOptions: { modelAssetPath: MODEL, delegate: "GPU" },
-          runningMode: "VIDEO",
-          numHands: 1
-        });
-        log.innerText = "✅ Đã xong! Đưa bàn tay vào trước camera.";
+    let mod = null, vis = null, aiFace = null, aiPose = null, aiHand = null, running = false;
 
-        let lastTime = -1;
-        function render() {
-          if (v.currentTime !== lastTime && v.videoWidth > 0) {
-            lastTime = v.currentTime;
-            c.width = v.videoWidth; c.height = v.videoHeight;
-            ctx.clearRect(0, 0, c.width, c.height);
-
-            const res = handLandmarker.detectForVideo(v, performance.now());
-            if (res.landmarks && res.landmarks.length > 0) {
-              const lm = res.landmarks.at(0), w = c.width, h = c.height;
-              const p0 = lm.at(0), p2 = lm.at(2), p5 = lm.at(5), p9 = lm.at(9), p13 = lm.at(13), p17 = lm.at(17), p18 = lm.at(18);
-
-              const pts = {
-                hop_coc:   { x: (p2.x * 0.45 + p5.x * 0.55) * w, y: (p2.y * 0.45 + p5.y * 0.55) * h, n: "Hợp Cốc" },
-                hau_khe:   { x: (p17.x + (p17.x - p13.x) * 0.35) * w, y: (p17.y + (p17.y - p18.y) * 0.25) * h, n: "Hậu Khê" },
-                duong_tri: { x: (p0.x * 0.85 + p13.x * 0.15) * w, y: (p0.y * 0.85 + p13.y * 0.15) * h, n: "Dương Trì" },
-                lao_cung:  { x: ((p0.x + p5.x + p17.x) / 3) * w, y: ((p0.y + p5.y + p17.y) / 3) * h, n: "Lao Cung" },
-                than_mon:  { x: (p0.x * 0.8 + p17.x * 0.2) * w, y: (p0.y * 0.8 + p17.y * 0.2) * h, n: "Thần Môn" },
-                dai_lang:  { x: (p0.x * 0.9 + p9.x * 0.1) * w, y: (p0.y * 0.9 + p9.y * 0.1) * h, n: "Đại Lăng" }
-              };
-
-              Object.keys(pts).forEach(k => {
-                const pt = pts[k], isSel = sel === k;
-                ctx.beginPath(); ctx.arc(pt.x, pt.y, isSel ? 11 : 6, 0, 2 * Math.PI);
-                ctx.fillStyle = isSel ? "#ef4444" : "#facc15"; ctx.fill();
-                ctx.fillStyle = isSel ? "#fca5a5" : "#fef08a"; ctx.font = "bold 14px Arial";
-                ctx.fillText(pt.n, pt.x + 10, pt.y + 5);
-              });
-            }
-          }
-          requestAnimationFrame(loop);
-        }
-        function loop() { render(); }
-        loop();
-      } catch (e) { log.innerText = "⚠️ Lỗi tải AI: " + e.message; }
-    };
-  </script>
-</body>
-</html>
+    window.ensureAI = async (m) => {
+      if (!mod || !vis) return;
+      if (m === "face" && !aiFace) {
+        bdg.textContent = "Đang nạp AI Khuôn Mặt...";
+        aiFace = await mod.FaceLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: M_FACE, delegate: "GPU" }, runningMode: "VIDEO", numFaces: 1 });
+      }
+      if ((m === "front" || m === "back" || m === "arm" || m === "leg") && !aiPose) {
+        bdg.textContent = "Đang nạp AI Toàn Thân...";
