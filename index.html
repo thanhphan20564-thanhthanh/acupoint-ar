@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>Kinh Lạc Toàn Thân AR</title>
+  <title>Kinh Lạc Toàn Thân AR - Thanh Thành</title>
   <style>
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     body{background:#090d16;color:#fff;font-family:sans-serif;margin:0;padding:8px;text-align:center}
@@ -84,7 +84,7 @@
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
       v.srcObject = stream; await v.play();
       document.getElementById("bStart").style.display = "none";
-      c.classList.toggle("mir", facing === "user");
+      v.classList.toggle("mir", facing === "user");
       await loadAI(mode);
       let last = -1;
       function loop() {
@@ -121,3 +121,5 @@
   </script>
 </body>
 </html>
+
+
