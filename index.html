@@ -54,7 +54,7 @@
 
     let mode = "face", facing = "user", stream = null, focus = null, mod = null, vis = null, fAI = null, pAI = null, hAI = null;
     const v = document.getElementById("v"), c = document.getElementById("c"), ctx = c.getContext("2d"), st = document.getElementById("st"), bdg = document.getElementById("bdg"), grd = document.getElementById("grd");
-    const g = (lm, i, w, h) => ({ x: lm.at(i).x * w, y: lm.at(i).y * h });
+    const g = (lm, i, w, h) => ({ x: (facing === "user" ? (1 - lm.at(i).x) : lm.at(i).x) * w, y: lm.at(i).y * h });
     const dp = (id, lb, x, y) => { const isT = focus === id; ctx.beginPath(); ctx.arc(x, y, isT ? 10 : 5.5, 0, 6.28); ctx.fillStyle = isT ? "#ef4444" : "#facc15"; ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = "bold 12px Arial"; ctx.fillText(lb, x + 8, y + 4); };
     const ln = (a, b, col) => { ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
 
@@ -84,7 +84,7 @@
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
       v.srcObject = stream; await v.play();
       document.getElementById("bStart").style.display = "none";
-      v.classList.toggle("mir", facing === "user"); c.classList.toggle("mir", facing === "user");
+      c.classList.toggle("mir", facing === "user");
       await loadAI(mode);
       let last = -1;
       function loop() {
