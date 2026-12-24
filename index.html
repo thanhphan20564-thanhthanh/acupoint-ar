@@ -114,4 +114,34 @@
             if (r.landmarks && r.landmarks.length > 0) {
               const lm = r.landmarks.at(0), sl = g(lm,11,w,h), sr = g(lm,12,w,h), hl = g(lm,23,w,h), hr = g(lm,24,w,h);
               const top = {x:(sl.x+sr.x)/2,y:(sl.y+sr.y)/2}, bot = {x:(hl.x+hr.x)/2,y:(hl.y+hr.y)/2}, sp = {x:bot.x-top.x,y:bot.y-top.y}, sv = {x:sr.x-sl.x,y:sr.y-sl.y}, sw = Math.hypot(sv.x,sv.y)||1, ux = {x:sv.x/sw,y:sv.y/sw}, cun = sw/8;
+              if (mode === "front") {
+                bdg.textContent = "✅ 7 Huyệt Ngực Bụng";
+                dp("tp1","Trung Phủ",top.x+sp.x*.09+ux.x*3.2*cun,top.y+sp.y*.09+ux.y*3.2*cun); dp("tp2","Trung Phủ",top.x+sp.x*.09-ux.x*3.2*cun,top.y+sp.y*.09-ux.y*3.2*cun);
+                dp("tdot","Thiên Đột",top.x,top.y); dp("dt","Đản Trung",top.x+sp.x*.28,top.y+sp.y*.28); dp("tq","Trung Quản",top.x+sp.x*.58,top.y+sp.y*.58);
+                dp("tx1","Thiên Xu",top.x+sp.x*.76+ux.x*2*cun,top.y+sp.y*.76+ux.y*2*cun); dp("kh","Khí Hải",top.x+sp.x*.86,top.y+sp.y*.86);
+              }
+              if (mode === "back") {
+                bdg.textContent = "✅ 5 Huyệt Lưng";
+                dp("dc","Đại Chùy",top.x,top.y); dp("pd1","Phế Du",top.x+sp.x*.16-ux.x*1.5*cun,top.y+sp.y*.16-ux.y*1.5*cun);
+                dp("tam1","Tâm Du",top.x+sp.x*.28-ux.x*1.5*cun,top.y+sp.y*.28-ux.y*1.5*cun); dp("th1","Thận Du",top.x+sp.x*.82-ux.x*1.5*cun,top.y+sp.y*.82-ux.y*1.5*cun); dp("mm","Mệnh Môn",top.x+sp.x*.82,top.y+sp.y*.82);
+              }
+              if (mode === "arm") { bdg.textContent = "✅ 5 Huyệt Tay"; const el=g(lm,13,w,h), wr=g(lm,15,w,h); dp("kt","Khúc Trì",el.x,el.y); dp("nq","Nội Quan",wr.x+(el.x-wr.x)*.18,wr.y+(el.y-wr.y)*.18); }
+              if (mode === "leg") {
+                bdg.textContent = "✅ 4 Huyệt Chân"; const kn=g(lm,25,w,h), ak=g(lm,27,w,h), ft=g(lm,31,w,h);
+                dp("hh","Huyết Hải",kn.x+(hl.x-kn.x)*.15,kn.y+(hl.y-kn.y)*.15); dp("ttl","Túc Tam Lý",kn.x+(ak.x-kn.x)*.2,kn.y+(ak.y-kn.y)*.2);
+                dp("tag","Tam Âm Giao",ak.x+(kn.x-ak.x)*.22,ak.y+(kn.y-ak.y)*.22); dp("tx","Thái Xung",ak.x+(ft.x-ak.x)*.45,ak.y+(ft.y-ak.y)*.45);
+              }
+            }
+          }
+          if (mode === "arm" && hAI) { const rh = hAI.detectForVideo(v, now); if (rh.landmarks && rh.landmarks.length > 0) { const lm=rh.landmarks.at(0), p0=g(lm,0,w,h), p2=g(lm,2,w,h), p5=g(lm,5,w,h), p17=g(lm,17,w,h); dp("hc","Hợp Cốc",p2.x*.45+p5.x*.55,p2.y*.45+p5.y*.55); dp("lc","Lao Cung",(p0.x+p5.x+p17.x)/3,(p0.y+p5.y+p17.y)/3); dp("tm","Thần Môn",p0.x*.8+p17.x*.2,p0.y*.8+p17.y*.2); } }
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    };
+    document.getElementById("bCam").onclick = () => { facing = facing === "environment" ? "user" : "environment"; document.getElementById("bStart").click(); };
+    renderUI();
+  </script>
+</body>
+</html>
 
