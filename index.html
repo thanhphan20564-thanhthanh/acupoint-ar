@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>Cẩm Nang 25 Huyệt Đạo AR - Thanh Thành</title>
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Bách Khoa 25 Huyệt Đạo AR</title>
+  <script src="data.js"></script>
   <style>
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     body{background:#090d16;color:#fff;font-family:-apple-system,sans-serif;margin:0;padding:8px;text-align:center}
@@ -54,44 +53,11 @@
   </div>
   <div class="grd" id="grd"></div>
   <div class="modal" id="modal"><div class="sheet" id="sheetBody"></div></div>
+
   <script type="module">
     const CDN = atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVkaWFwaXBlL3Rhc2tzLXZpc2lvbkAwLjEwLjE0");
     const BM = atob("aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL21lZGlhcGlwZS1tb2RlbHMv");
-
-    const DB = {
-      front: [
-        {id:"tp1",name:"Trung Phủ (T)",mer:"Thủ Thái Âm Phế Kinh (LU1)",pos:"Phía trên ngoài ngực trái, cách đường giữa xương ức 6 thốn, ngang khoang liên sườn 1.",treat:"• Ho nhiều đờm, khí suyễn, đau họng.<br>• Đầy tức ngực, đau vai lưng, nấc.",tech:"Châm chếch ra ngoài sâu 0,5 – 0,8 thốn.",warn:"⚠️ Không châm thẳng vào trong để tránh tổn thương phổi.",mean:"Huyệt Mộ của Phế, nơi hội tụ khí của Phế và Tỳ.",combo:"• Phối Liệt Khuyết, Phế Du trị ho."},
-        {id:"tp2",name:"Trung Phủ (P)",mer:"Thủ Thái Âm Phế Kinh (LU1)",pos:"Phía trên ngoài ngực phải, cách đường giữa xương ức 6 thốn, ngang khoang liên sườn 1.",treat:"• Ho suyễn, khó thở, đau tức ngực sườn phải.",tech:"Châm chếch ra ngoài sâu 0,5 – 0,8 thốn.",warn:"⚠️ Không châm thẳng vào lồng ngực.",mean:"Huyệt Mộ của Phế, giúp giáng Phế khí.",combo:"• Phối Đản Trung, Thiên Đột trị hen suyễn."},
-        {id:"tdot",name:"Thiên Đột",mer:"Mạch Nhâm (CV22)",pos:"Chỗ lõm ngay trên bờ trên xương ức (hõm ức).",treat:"• Ho, hen suyễn, khó thở, khàn tiếng, nuốt nghẹn.",tech:"Châm thẳng 0,2 thốn rồi hướng mũi kim xuống dọc sau xương ức 0,5 thốn.",warn:"⚠️ Tuyệt đối không châm thẳng sâu vào trong (chạm khí quản/động mạch).",mean:"Huyệt hội của Mạch Nhâm và Mạch Âm Duy, giúp thông khí đạo.",combo:"• Phối Đản Trung, Phong Long trị đờm suyễn."},
-        {id:"dt",name:"Đản Trung",mer:"Mạch Nhâm (CV17)",pos:"Chính giữa xương ức, ngang khoang liên sườn 4 (đường nối 2 đầu vú).",treat:"• Đau tức ngực, hồi hộp, khó thở, ít sữa sau sinh.",tech:"Châm ngang luồn dưới da 0,3 – 0,5 thốn.",warn:"⚠️ Không châm thẳng đứng qua xương ức.",mean:"Khí hội Đản Trung, chủ trị mọi bệnh lý khí uất vùng ngực.",combo:"• Phối Nội Quan trị đau thắt ngực, hồi hộp."},
-        {id:"tq",name:"Trung Quản",mer:"Mạch Nhâm (CV12)",pos:"Trên đường giữa bụng, điểm giữa từ mỏm ức đến rốn (trên rốn 4 thốn).",treat:"• Đau dạ dày, đầy hơi, chướng bụng, ợ chua, nôn mửa.",tech:"Châm thẳng sâu 0,8 – 1,2 thốn hoặc cứu ngải.",warn:"⚠️ Thận trọng ở phụ nữ có thai và người vừa ăn quá no.",mean:"Huyệt Mộ của Vị (Dạ dày), huyệt Hội của Phủ.",combo:"• Phối Túc Tam Lý, Nội Quan trị viêm loét dạ dày."},
-        {id:"tx1",name:"Thiên Xu (T)",mer:"Túc Dương Minh Vị (ST25)",pos:"Từ rốn đo ngang ra bên trái 2 thốn.",treat:"• Đau bụng quanh rốn, táo bón, tiêu chảy, kiết lỵ.",tech:"Châm thẳng sâu 0,8 – 1,2 thốn.",warn:"⚠️ Phụ nữ có thai không nên châm sâu.",mean:"Huyệt Mộ của Đại Trường, điều hòa chức năng đường ruột.",combo:"• Phối Thượng Cự Hư trị rối loạn tiêu hóa."},
-        {id:"kh",name:"Khí Hải",mer:"Mạch Nhâm (CV6)",pos:"Trên đường giữa bụng, dưới rốn 1,5 thốn.",treat:"• Suy nhược cơ thể, đau bụng lạnh, tiểu đêm, rối loạn kinh nguyệt.",tech:"Châm thẳng 0,8 – 1,2 thốn hoặc cứu ngải dưỡng sinh.",warn:"⚠️ Không châm cho phụ nữ mang thai.",mean:"Bể của nguyên khí, giúp bồi bổ thận khí toàn thân.",combo:"• Phối Quan Nguyên, Túc Tam Lý đại bổ nguyên khí."}
-      ],
-      face: [
-        {id:"an",name:"Ấn Đường",mer:"Kỳ Huyệt (EX-HN3)",pos:"Điểm chính giữa đường nối hai đầu lông mày.",treat:"• Đau đầu vùng trán, chóng mặt, mất ngủ, viêm xoang trán.",tech:"Véo da châm ngang hướng xuống mũi sâu 0,3 – 0,5 thốn.",warn:"⚠️ Không châm thẳng sâu vào xương trán.",mean:"Giúp định thần, thanh nhiệt, khai khiếu.",combo:"• Phối Thái Dương, Hợp Cốc trị đau đầu."},
-        {id:"td1",name:"Thái Dương (T)",mer:"Kỳ Huyệt (EX-HN5)",pos:"Chỗ lõm phía sau điểm giữa đuôi lông mày và đuôi mắt trái khoảng 1 thốn.",treat:"• Đau nửa đầu (Migraine), mỏi mắt, đau răng, liệt mặt.",tech:"Châm thẳng hoặc châm xiên ra sau sâu 0,3 – 0,5 thốn.",warn:"⚠️ Tránh châm trúng động mạch thái dương nông.",mean:"Thanh can hỏa, minh mục, giảm đau vùng thái dương.",combo:"• Phối Suất Cốc, Phong Trì trị đau nửa đầu."},
-        {id:"td2",name:"Thái Dương (P)",mer:"Kỳ Huyệt (EX-HN5)",pos:"Chỗ lõm phía sau đuôi lông mày và đuôi mắt phải khoảng 1 thốn.",treat:"• Đau nửa đầu phải, đỏ mắt, sưng đau vùng mặt.",tech:"Châm xiên ra sau sâu 0,3 – 0,5 thốn.",warn:"⚠️ Tránh mạch máu vùng thái dương.",mean:"Giải nhiệt, giảm đau vùng đầu mặt bên phải.",combo:"• Phối Hợp Cốc trị đau răng hàm trên."},
-        {id:"nh1",name:"Nghinh Hương (T)",mer:"Thủ Dương Minh Đại Trường (LI20)",pos:"Rãnh mũi má bên trái, ngang điểm giữa cánh mũi.",treat:"• Nghẹt mũi, viêm mũi dị ứng, viêm xoang, méo miệng.",tech:"Châm xiên hướng lên trên vào trong 0,3 – 0,5 thốn.",warn:"⚠️ Không châm quá sâu làm bầm tụ máu.",mean:"Khai thông khiếu mũi, khu phong thanh nhiệt.",combo:"• Phối Ấn Đường, Thượng Tinh trị viêm xoang."},
-        {id:"nt",name:"Nhân Trung",mer:"Mạch Đốc (GV26)",pos:"Trên rãnh nhân trung, ở điểm nối 1/3 trên và 2/3 dưới từ mũi đến môi trên.",treat:"• Cấp cứu ngất xỉu, choáng, co giật, cứng hàm, đau thắt lưng cấp.",tech:"Châm chếch mũi kim hướng lên vách mũi sâu 0,2 – 0,3 thốn.",warn:"⚠️ Kích thích mạnh dễ gây đau nhói, cần thao tác dứt khoát.",mean:"Hồi dương cứu nghịch, tỉnh thần khai khiếu.",combo:"• Phối Thập Tuyên, Dũng Tuyền cấp cứu ngất."}
-      ],
-      back: [
-        {id:"dc",name:"Đại Chùy",mer:"Mạch Đốc (GV14)",pos:"Chỗ lõm ngay dưới mỏm gai đốt sống cổ 7 (C7).",treat:"• Cảm mạo, sốt cao, ho suyễn, đau cứng cổ vai gáy.",tech:"Châm hơi chếch lên trên sâu 0,5 – 0,8 thốn.",warn:"⚠️ Không châm quá sâu vào tủy sống.",mean:"Hội của Mạch Đốc và 6 kinh Dương, giải biểu thanh nhiệt.",combo:"• Phối Khúc Trì, Hợp Cốc hạ sốt nhanh."},
-        {id:"pd1",name:"Phế Du (T)",mer:"Túc Thái Dương Bàng Quang (BL13)",pos:"Dưới mỏm gai đốt sống ngực 3 (D3) đo ngang sang trái 1,5 thốn.",treat:"• Ho, hen suyễn, viêm phế quản, đau mỏi lưng trên.",tech:"Châm xiên về phía cột sống sâu 0,5 – 0,8 thốn.",warn:"⚠️ Tuyệt đối không châm thẳng sâu (gây tràn khí màng phổi).",mean:"Huyệt Bối Du của Phế, điều bổ phế khí.",combo:"• Phối Trung Phủ (Du - Mộ phối huyệt) trị bệnh phổi."},
-        {id:"tam1",name:"Tâm Du (T)",mer:"Túc Thái Dương Bàng Quang (BL15)",pos:"Dưới mỏm gai đốt sống ngực 5 (D5) đo ngang sang trái 1,5 thốn.",treat:"• Mất ngủ, hay quên, hồi hộp, đánh trống ngực, lo âu.",tech:"Châm xiên vào trong sâu 0,5 – 0,8 thốn.",warn:"⚠️ Không châm thẳng sâu vào khoang ngực.",mean:"Huyệt Bối Du của Tâm, dưỡng tâm an thần.",combo:"• Phối Thần Môn, Nội Quan trị mất ngủ mãn tính."},
-        {id:"th1",name:"Thận Du (T)",mer:"Túc Thái Dương Bàng Quang (BL23)",pos:"Dưới mỏm gai đốt sống thắt lưng 2 (L2) đo ngang sang trái 1,5 thốn.",treat:"• Đau mỏi thắt lưng, đau thần kinh tọa, ù tai, tiểu đêm.",tech:"Châm thẳng sâu 0,8 – 1,2 thốn hoặc cứu ngải.",warn:"⚠️ Tránh châm quá sâu chếch lên trên chạm vào thận.",mean:"Bổ thận ích tinh, mạnh gân cốt vùng thắt lưng.",combo:"• Phối Mệnh Môn, Ủy Trung trị đau lưng."},
-        {id:"mm",name:"Mệnh Môn",mer:"Mạch Đốc (GV4)",pos:"Chỗ lõm ngay dưới mỏm gai đốt sống thắt lưng 2 (L2), đối diện rốn.",treat:"• Đau thắt lưng, chân tay lạnh, suy nhược, di tinh, tiểu đêm.",tech:"Châm thẳng hơi chếch lên 0,5 – 0,8 thốn, rất tốt khi cứu ngải.",warn:"⚠️ Không châm sâu vào ống sống.",mean:"Cửa ngõ của sinh mệnh, bồi bổ thận dương và nguyên khí.",combo:"• Phối Thận Du, Quan Nguyên ôn bổ thận dương."}
-      ],
-      arm: [
-        {id:"kt",name:"Khúc Trì",mer:"Thủ Dương Minh Đại Trường (LI11)",pos:"Gấp khuỷu tay 90°, huyệt nằm ở đầu ngoài nếp gấp khuỷu tay.",treat:"• Sốt cao, đau khớp khuỷu tay, dị ứng, mề đay, cao huyết áp.",tech:"Châm thẳng sâu 0,8 – 1,2 thốn.",warn:"⚠️ Tránh châm trúng mạch máu lớn vùng khuỷu.",mean:"Huyệt Hợp của kinh Đại Trường, thanh nhiệt giải độc.",combo:"• Phối Huyết Hải trị mề đay, dị ứng."},
-        {id:"nq",name:"Nội Quan",mer:"Thủ Quyết Âm Tâm Bào (PC6)",pos:"Mặt trong cẳng tay, từ nếp gấp cổ tay đo lên 2 thốn, giữa 2 gân cơ.",treat:"• Buồn nôn, say tàu xe, đau dạ dày, hồi hộp, mất ngủ.",tech:"Châm thẳng sâu 0,5 – 0,8 thốn.",warn:"⚠️ Tránh châm trúng dây thần kinh giữa.",mean:"Huyệt Lạc thông Mạch Âm Duy, định tâm an thần, hòa vị.",combo:"• Phối Túc Tam Lý trị đau dạ dày, nôn mửa."},
-        {id:"hc",name:"Hợp Cốc",mer:"Thủ Dương Minh Đại Trường (LI4)",pos:"Mu bàn tay, chỗ lõm giữa xương bàn tay ngón 1 và ngón 2.",treat:"• Đau đầu, đau răng, viêm họng, cảm cúm, liệt mặt.",tech:"Châm thẳng sâu 0,5 – 0,8 thốn.",warn:"⚠️ Cấm châm cho phụ nữ có thai.",mean:"Huyệt Nguyên kinh Đại Trường, chủ trị vùng đầu mặt.",combo:"• Phối Thái Xung (Tứ Quan) điều hòa khí huyết."},
-        {id:"lc",name:"Lao Cung",mer:"Thủ Quyết Âm Tâm Bào (PC8)",pos:"Chính giữa lòng bàn tay (nắm hờ tay, đầu ngón giữa chạm vào đâu là huyệt).",treat:"• Hồi hộp, lo âu, nóng lòng bàn tay, nhiệt miệng, ngất.",tech:"Châm thẳng sâu 0,3 – 0,5 thốn.",warn:"⚠️ Vùng lòng bàn tay nhạy cảm, day ấn nhẹ nhàng.",mean:"Thanh tâm hỏa, trừ phiền nhiệt.",combo:"• Phối Dũng Tuyền giúp giao thông tâm thận."},
-        {id:"tm",name:"Thần Môn",mer:"Thủ Thiếu Âm Tâm (HT7)",pos:"Trên nếp gấp cổ tay phía trong (phía ngón út), chỗ lõm bờ ngoài gân cơ trụ trước.",treat:"• Mất ngủ, hay mơ, hồi hộp, lo âu, suy giảm trí nhớ.",tech:"Châm thẳng sâu 0,3 – 0,5 thốn.",warn:"⚠️ Tránh châm vào động mạch trụ.",mean:"Huyệt Nguyên của kinh Tâm, an thần định chí.",combo:"• Phối Tam Âm Giao trị mất ngủ kinh niên."}
-      ],
-      leg: [
-        {id:"hh",name:"Huyết Hải",mer:"Túc Thái Âm Tỳ (SP10)",pos:"Gấp gối 90°, từ bờ trên trong xương bánh chè đo lên 2 thốn.",treat:"• Đau khớp gối, rối loạn kinh nguyệt, dị ứng, mề đay.",tech:"Châm thẳng sâu 0,8 – 1,2 thốn.",warn:"⚠️ Thận trọng ở người rối loạn đông máu.",mean:"Biển của huyết, hoạt huyết hóa ứ, thanh huyết nhiệt.",combo:"• Phối Khúc Trì trị ngứa, dị ứng da."},
-```html
+    const DB = window.ACUPOINT_DB || {};
     let mode = "front", facing = "user", stream = null, focus = null, mod = null, vis = null, fAI = null, pAI = null, hAI = null;
     const v = document.getElementById("v"), c = document.getElementById("c"), ctx = c.getContext("2d"), bdg = document.getElementById("bdg"), grd = document.getElementById("grd");
     const modal = document.getElementById("modal"), sheet = document.getElementById("sheetBody");
@@ -104,7 +70,7 @@
 
     function renderUI() {
       focus = null; grd.innerHTML = "";
-      DB[mode].forEach(it => {
+      (DB[mode] || []).forEach(it => {
         const b = document.createElement("button"); b.className = "btn";
         b.innerHTML = `<span>${it.name}</span><span style="font-size:11px;color:#38bdf8">📖</span>`;
         b.onclick = () => { focus = it.id; document.querySelectorAll(".btn").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); openCard(it); };
@@ -140,7 +106,7 @@
           if (mode === "face" && fAI) {
             const r = fAI.detectForVideo(v, now);
             if (r.faceLandmarks && r.faceLandmarks.length > 0) {
-              bdg.textContent = "✅ 5 Huyệt Vùng Mặt"; const lm = r.faceLandmarks.at(0);
+              bdg.textContent = "✅ 5 Huyệt Mặt"; const lm = r.faceLandmarks.at(0);
               dp("an","Ấn Đường",g(lm,9,w,h).x,g(lm,9,w,h).y); dp("td1","Thái Dương",g(lm,127,w,h).x,g(lm,127,w,h).y); dp("td2","Thái Dương",g(lm,356,w,h).x,g(lm,356,w,h).y);
               dp("nh1","Nghinh Hương",g(lm,98,w,h).x,g(lm,98,w,h).y); dp("nt","Nhân Trung",g(lm,164,w,h).x,g(lm,164,w,h).y);
             }
@@ -153,30 +119,3 @@
               if (mode === "front") {
                 bdg.textContent = "✅ 7 Huyệt Ngực Bụng";
                 dp("tp1","Trung Phủ",top.x+sp.x*.09+ux.x*3.2*cun,top.y+sp.y*.09+ux.y*3.2*cun); dp("tp2","Trung Phủ",top.x+sp.x*.09-ux.x*3.2*cun,top.y+sp.y*.09-ux.y*3.2*cun);
-                dp("tdot","Thiên Đột",top.x,top.y); dp("dt","Đản Trung",top.x+sp.x*.28,top.y+sp.y*.28); dp("tq","Trung Quản",top.x+sp.x*.58,top.y+sp.y*.58);
-                dp("tx1","Thiên Xu",top.x+sp.x*.76+ux.x*2*cun,top.y+sp.y*.76+ux.y*2*cun); dp("kh","Khí Hải",top.x+sp.x*.86,top.y+sp.y*.86);
-              }
-              if (mode === "back") {
-                bdg.textContent = "✅ 5 Huyệt Vùng Lưng";
-                dp("dc","Đại Chùy",top.x,top.y); dp("pd1","Phế Du",top.x+sp.x*.16-ux.x*1.5*cun,top.y+sp.y*.16-ux.y*1.5*cun);
-                dp("tam1","Tâm Du",top.x+sp.x*.28-ux.x*1.5*cun,top.y+sp.y*.28-ux.y*1.5*cun); dp("th1","Thận Du",top.x+sp.x*.82-ux.x*1.5*cun,top.y+sp.y*.82-ux.y*1.5*cun); dp("mm","Mệnh Môn",top.x+sp.x*.82,top.y+sp.y*.82);
-              }
-              if (mode === "arm") { bdg.textContent = "✅ 5 Huyệt Tay"; const el=g(lm,13,w,h), wr=g(lm,15,w,h); dp("kt","Khúc Trì",el.x,el.y); dp("nq","Nội Quan",wr.x+(el.x-wr.x)*.18,wr.y+(el.y-wr.y)*.18); }
-              if (mode === "leg") {
-                bdg.textContent = "✅ 4 Huyệt Chân"; const kn=g(lm,25,w,h), ak=g(lm,27,w,h), ft=g(lm,31,w,h);
-                dp("hh","Huyết Hải",kn.x+(hl.x-kn.x)*.15,kn.y+(hl.y-kn.y)*.15); dp("ttl","Túc Tam Lý",kn.x+(ak.x-kn.x)*.2,kn.y+(ak.y-kn.y)*.2);
-                dp("tag","Tam Âm Giao",ak.x+(kn.x-ak.x)*.22,ak.y+(kn.y-ak.y)*.22); dp("tx","Thái Xung",ak.x+(ft.x-ak.x)*.45,ak.y+(ft.y-ak.y)*.45);
-              }
-            }
-          }
-          if (mode === "arm" && hAI) { const rh = hAI.detectForVideo(v, now); if (rh.landmarks && rh.landmarks.length > 0) { const lm=rh.landmarks.at(0), p0=g(lm,0,w,h), p2=g(lm,2,w,h), p5=g(lm,5,w,h), p17=g(lm,17,w,h); dp("hc","Hợp Cốc",p2.x*.45+p5.x*.55,p2.y*.45+p5.y*.55); dp("lc","Lao Cung",(p0.x+p5.x+p17.x)/3,(p0.y+p5.y+p17.y)/3); dp("tm","Thần Môn",p0.x*.8+p17.x*.2,p0.y*.8+p17.y*.2); } }
-        }
-        requestAnimationFrame(loop);
-      }
-      loop();
-    };
-    document.getElementById("bCam").onclick = () => { facing = facing === "environment" ? "user" : "environment"; document.getElementById("bStart").click(); };
-    renderUI();
-  </script>
-</body>
-</html>
