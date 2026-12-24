@@ -59,8 +59,7 @@
     const BM = atob("aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL21lZGlhcGlwZS1tb2RlbHMv");
     const DB = window.ACUPOINT_DB || {};
     let mode = "front", facing = "user", stream = null, focus = null, mod = null, vis = null, fAI = null, pAI = null, hAI = null;
-    const v = document.getElementById("v"), c = document.getElementById("c"), ctx = c.getContext("2d"), bdg = document.getElementById("bdg"), grd = document.getElementById("grd");
-    const modal = document.getElementById("modal"), sheet = document.getElementById("sheetBody");
+    const v = document.getElementById("v"), c = document.getElementById("c"), ctx = c.getContext("2d"), bdg = document.getElementById("bdg"), grd = document.getElementById("grd"), modal = document.getElementById("modal"), sheet = document.getElementById("sheetBody");
 
     function openCard(it) {
       sheet.innerHTML = `<div class="s-head"><button class="s-close" onclick="document.getElementById('modal').style.display='none'">✕</button><div style="font-size:17px;font-weight:800">HUYỆT ${it.name.toUpperCase()}</div><div style="font-size:12px;color:#fde047;margin-top:2px">(${it.mer})</div></div><div class="tag" style="background:#991b1b">📍 Vị trí & Cách lấy huyệt</div><div class="sec">${it.pos}</div><div class="tag" style="background:#b45309">🩺 Chủ trị lâm sàng</div><div class="sec">${it.treat}</div><div class="tag" style="background:#15803d">🪡 Thủ thuật & Lưu ý</div><div class="sec">${it.tech}<div class="warn">${it.warn}</div></div><div class="tag" style="background:#6d28d9">📖 Ý nghĩa của huyệt</div><div class="sec">${it.mean}</div><div class="tag" style="background:#0369a1">🔗 Ví dụ phối huyệt</div><div class="sec">${it.combo}</div>`;
@@ -107,8 +106,7 @@
             const r = fAI.detectForVideo(v, now);
             if (r.faceLandmarks && r.faceLandmarks.length > 0) {
               bdg.textContent = "✅ 5 Huyệt Mặt"; const lm = r.faceLandmarks.at(0);
-              dp("an","Ấn Đường",g(lm,9,w,h).x,g(lm,9,w,h).y); dp("td1","Thái Dương",g(lm,127,w,h).x,g(lm,127,w,h).y); dp("td2","Thái Dương",g(lm,356,w,h).x,g(lm,356,w,h).y);
-              dp("nh1","Nghinh Hương",g(lm,98,w,h).x,g(lm,98,w,h).y); dp("nt","Nhân Trung",g(lm,164,w,h).x,g(lm,164,w,h).y);
+              dp("an","Ấn Đường",g(lm,9,w,h).x,g(lm,9,w,h).y); dp("td1","Thái Dương",g(lm,127,w,h).x,g(lm,127,w,h).y); dp("td2","Thái Dương",g(lm,356,w,h).x,g(lm,356,w,h).y); dp("nh1","Nghinh Hương",g(lm,98,w,h).x,g(lm,98,w,h).y); dp("nt","Nhân Trung",g(lm,164,w,h).x,g(lm,164,w,h).y);
             }
           }
           if (mode !== "face" && pAI) {
@@ -116,9 +114,4 @@
             if (r.landmarks && r.landmarks.length > 0) {
               const lm = r.landmarks.at(0), sl = g(lm,11,w,h), sr = g(lm,12,w,h), hl = g(lm,23,w,h), hr = g(lm,24,w,h);
               const top = {x:(sl.x+sr.x)/2,y:(sl.y+sr.y)/2}, bot = {x:(hl.x+hr.x)/2,y:(hl.y+hr.y)/2}, sp = {x:bot.x-top.x,y:bot.y-top.y}, sv = {x:sr.x-sl.x,y:sr.y-sl.y}, sw = Math.hypot(sv.x,sv.y)||1, ux = {x:sv.x/sw,y:sv.y/sw}, cun = sw/8;
-              if (mode === "front") {
-                bdg.textContent = "✅ 7 Huyệt Ngực Bụng";
-                dp("tp1","Trung Phủ",top.x+sp.x*.09+ux.x*3.2*cun,top.y+sp.y*.09+ux.y*3.2*cun); dp("tp2","Trung Phủ",top.x+sp.x*.09-ux.x*3.2*cun,top.y+sp.y*.09-ux.y*3.2*cun);
-  </script>
-</body>
-</html>
+
