@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>Kinh Lạc Toàn Thân AR - Thanh Thành</title>
+  <title>Cẩm Nang Huyệt Đạo AR - Thanh Thành</title>
   <style>
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    body{background:#090d16;color:#fff;font-family:sans-serif;margin:0;padding:8px;text-align:center}
+    body{background:#090d16;color:#fff;font-family:-apple-system,sans-serif;margin:0;padding:8px;text-align:center}
     .tabs{display:flex;gap:4px;max-width:460px;margin:6px auto;background:#1e293b;padding:4px;border-radius:8px}
     .tab{flex:1;padding:8px 2px;border:none;border-radius:6px;background:transparent;color:#94a3b8;font-weight:bold;font-size:11.5px}
     .tab.on{background:#0284c7;color:#fff}
@@ -15,20 +15,27 @@
     canvas{pointer-events:none}
     .mir{transform:scaleX(-1)}
     .bdg{position:absolute;top:8px;left:8px;z-index:5;background:rgba(15,23,42,.85);color:#4ade80;padding:4px 8px;border-radius:6px;font-size:11.5px;font-weight:bold}
-    .st{max-width:460px;margin:8px auto;padding:9px;background:#131c2e;border-left:4px solid #22c55e;border-radius:6px;font-size:12.5px;text-align:left}
-    .grd{display:grid;grid-template-columns:1fr 1fr;gap:5px;max-width:460px;margin:6px auto}
-    .btn{background:#1e293b;color:#e2e8f0;border:1px solid #334155;padding:8px;border-radius:6px;font-size:12px;text-align:left}
+    .grd{display:grid;grid-template-columns:1fr 1fr;gap:5px;max-width:460px;margin:8px auto}
+    .btn{background:#1e293b;color:#e2e8f0;border:1px solid #334155;padding:9px;border-radius:6px;font-size:12px;text-align:left;display:flex;justify-content:space-between;align-items:center}
     .btn.sel{background:#991b1b;border-color:#ef4444;color:#fff;font-weight:bold}
+    /* THẺ CẨM NANG ĐÔNG Y CHUYÊN SÂU (GIỐNG ẢNH MẪU) */
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:50;align-items:flex-end;justify-content:center}
+    .sheet{background:#fdf8ee;color:#1e293b;width:100%;max-width:480px;max-height:82vh;border-radius:18px 18px 0 0;overflow-y:auto;text-align:left;padding:14px;box-shadow:0 -4px 25px rgba(0,0,0,0.5)}
+    .s-head{background:#7f1d1d;color:#fef08a;padding:12px;border-radius:10px;text-align:center;position:relative}
+    .s-close{position:absolute;right:10px;top:10px;background:rgba(255,255,255,0.2);color:#fff;border:none;width:28px;height:28px;border-radius:50%;font-weight:bold}
+    .tag{display:inline-block;padding:4px 10px;border-radius:12px;color:#fff;font-weight:bold;font-size:12px;margin:10px 0 5px}
+    .sec{background:#fff;border:1px solid #e7e5e4;border-radius:8px;padding:10px;font-size:13px;line-height:1.45}
+    .warn{background:#fef2f2;border-left:4px solid #dc2626;padding:8px 10px;margin-top:6px;color:#991b1b;font-weight:600;font-size:12.5px}
   </style>
 </head>
 <body>
   <div style="display:flex;justify-content:space-between;max-width:460px;margin:0 auto">
-    <b style="color:#38bdf8;font-size:14px">🧬 KINH LẠC TOÀN THÂN AR</b>
-    <button id="bCam" style="background:#f59e0b;border:none;padding:4px 10px;border-radius:12px;font-weight:bold;font-size:12px">🔄 Đổi Cam</button>
+    <b style="color:#38bdf8;font-size:13.5px">🧬 CẨM NANG HUYỆT ĐẠO AR</b>
+    <button id="bCam" style="background:#f59e0b;border:none;padding:4px 10px;border-radius:12px;font-weight:bold;font-size:11.5px">🔄 Đổi Cam</button>
   </div>
   <div class="tabs">
-    <button class="tab on" data-m="face">😊 Mặt</button>
-    <button class="tab" data-m="front">🫁 Bụng</button>
+    <button class="tab on" data-m="front">🫁 Ngực Bụng</button>
+    <button class="tab" data-m="face">😊 Mặt</button>
     <button class="tab" data-m="back">🧍 Lưng</button>
     <button class="tab" data-m="arm">💪 Tay</button>
     <button class="tab" data-m="leg">🦵 Chân</button>
@@ -39,39 +46,91 @@
     <video id="v" playsinline webkit-playsinline autoplay muted></video>
     <canvas id="c"></canvas>
   </div>
-  <div class="st" id="st">Bấm nút xanh <b>BẤM MỞ CAMERA</b> để bắt đầu.</div>
+  <div style="max-width:460px;margin:6px auto 0;font-size:11.5px;color:#94a3b8">👇 Chạm vào tên huyệt để định vị AR & mở thẻ cẩm nang chi tiết:</div>
   <div class="grd" id="grd"></div>
+
+  <!-- KHUNG HIỂN THỊ THẺ BÁCH KHOA HUYỆT VỊ -->
+  <div class="modal" id="modal">
+    <div class="sheet" id="sheetBody"></div>
+  </div>
   <script type="module">
     const CDN = atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVkaWFwaXBlL3Rhc2tzLXZpc2lvbkAwLjEwLjE0");
     const BM = atob("aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL21lZGlhcGlwZS1tb2RlbHMv");
+
+    // CƠ SỞ DỮ LIỆU CHUYÊN SÂU (TÍCH HỢP ĐẦY ĐỦ 6 MỤC NHƯ SÁCH ĐÔNG Y)
     const DB = {
-      face: [["an","Ấn Đường","Định thần, giảm đau trán."],["td1","Thái Dương (T)","Giảm đau nửa đầu, mỏi mắt."],["td2","Thái Dương (P)","Giảm đau nửa đầu, mỏi mắt."],["nh1","Nghinh Hương (T)","Thông mũi, trị viêm xoang."],["nh2","Nghinh Hương (P)","Thông mũi, trị viêm xoang."],["nt","Nhân Trung","Tỉnh thần, giảm co cứng hàm."]],
-      front: [["tdot","Thiên Đột","Giảm ho, đau rát họng."],["dt","Đản Trung","Giảm hồi hộp, khó thở."],["tq","Trung Quản","Trị đau dạ dày, đầy hơi."],["tx1","Thiên Xu (T)","Điều hòa tiêu hóa."],["tx2","Thiên Xu (P)","Điều hòa tiêu hóa."],["kh","Khí Hải","Bổ nguyên khí, trị suy nhược."]],
-      back: [["dc","Đại Chùy","Giải cảm, giảm đau cổ vai gáy."],["pd1","Phế Du (T)","Bổ phế khí, giảm ho."],["pd2","Phế Du (P)","Bổ phế khí, giảm ho."],["th1","Thận Du (T)","Bổ thận, trị đau thắt lưng."],["th2","Thận Du (P)","Bổ thận, trị đau thắt lưng."],["mm","Mệnh Môn","Làm ấm vùng thắt lưng."]],
-      arm: [["kt","Khúc Trì","Thanh nhiệt, giảm đau khuỷu tay."],["nq","Nội Quan","An thần, giảm buồn nôn, say xe."],["hc","Hợp Cốc","Giảm đau đầu, đau cổ vai gáy."],["lc","Lao Cung","Giảm hồi hộp, căng thẳng."],["tm","Thần Môn","Dưỡng tâm, giúp ngủ sâu."]],
-      leg: [["hh","Huyết Hải","Hoạt huyết, giảm đau khớp gối."],["ttl","Túc Tam Lý","Bổ khí huyết, kiện tỳ vị."],["tag","Tam Âm Giao","Điều hòa nội tiết, trị mất ngủ."],["tx","Thái Xung","Sơ can, hạ huyết áp, giảm đau đầu."]]
+      front: [
+        { id:"tp1", name:"Trung Phủ (T)", mer:"Thủ Thái Âm Phế Kinh (LU1)", pos:"Ở phía trên ngoài ngực, cách đường giữa xương ức (Mạch Nhâm) 6 thốn, ngang khoang liên sườn 1.", treat:"• Ho nhiều đờm, khí suyễn.<br>• Đau họng, đầy tức ngực, đau ngực.<br>• Đau vai lưng; chướng bụng, nấc.", tech:"Châm chếch ra ngoài, sâu 0,5 – 0,8 thốn.", warn:"⚠️ Cảnh báo: Không châm thẳng hoặc châm xiên vào trong để tránh làm tổn thương phổi.", mean:"Trung Phủ là huyệt Mộ của Phế, nơi khí của Phế hội tụ ở ngực, giúp điều lý Phế khí. Đồng thời là huyệt hội của kinh Phế và kinh Tỳ.", combo:"• Phối Liệt Khuyết, Phế Du trị ho.<br>• Phối Nội Quan, Đản Trung trị đau ngực, đầy ngực, nấc." },
+        { id:"tp2", name:"Trung Phủ (P)", mer:"Thủ Thái Âm Phế Kinh (LU1)", pos:"Đối xứng bên phải: cách đường giữa xương ức 6 thốn, ngang khoang liên sườn 1.", treat:"• Ho nhiều đờm, khó thở.<br>• Đau tức vùng ngực sườn và vai lưng phải.", tech:"Châm chếch ra ngoài, sâu 0,5 – 0,8 thốn.", warn:"⚠️ Cảnh báo: Không châm thẳng vào lồng ngực.", mean:"Huyệt Mộ của Phế, giúp giáng Phế khí, điều trung khí.", combo:"• Phối Đản Trung, Thiên Đột trị hen suyễn." },
+        { id:"dt", name:"Đản Trung", mer:"Mạch Nhâm (CV17)", pos:"Nằm chính giữa xương ức, ngang qua khoang liên sườn 4 (đường nối 2 đầu vú ở nam giới).", treat:"• Đau tức ngực, hồi hộp, khó thở, hen suyễn.<br>• Ít sữa sau sinh, nấc nghẹn.", tech:"Châm ngang luồn dưới da hướng xuống dưới hoặc sang hai bên, sâu 0,3 – 0,5 thốn.", warn:"⚠️ Không châm sâu thẳng đứng qua xương ức.", mean:"Huyệt Hội của Khí (Khí hội Đản Trung), chủ trị mọi bệnh lý về khí uất ở lồng ngực.", combo:"• Phối Nội Quan trị đau thắt ngực, hồi hộp." },
+        { id:"tq", name:"Trung Quản", mer:"Mạch Nhâm (CV12)", pos:"Trên đường giữa bụng, nằm chính giữa đoạn nối từ mỏm xương ức đến rốn (trên rốn 4 thốn).", treat:"• Đau dạ dày, đầy hơi, chướng bụng, ợ chua, buồn nôn.<br>• Rối loạn tiêu hóa, ăn không tiêu.", tech:"Châm thẳng sâu 0,8 – 1,2 thốn hoặc cứu ngải 10–15 phút.", warn:"⚠️ Thận trọng ở phụ nữ có thai và người vừa ăn quá no.", mean:"Huyệt Mộ của Vị (Dạ dày) và là huyệt Hội của Phủ.", combo:"• Phối Túc Tam Lý, Nội Quan trị viêm loét dạ dày." }
+      ],
+      face: [
+        { id:"an", name:"Ấn Đường", mer:"Kỳ Huyệt (EX-HN3)", pos:"Nằm chính giữa đường nối hai đầu lông mày.", treat:"• Đau đầu vùng trán, chóng mặt, mất ngủ, căng thẳng.<br>• Viêm xoang trán, nghẹt mũi.", tech:"Véo da châm ngang hướng xuống mũi sâu 0,3 – 0,5 thốn hoặc day ấn nhẹ.", warn:"⚠️ Không châm sâu thẳng vào xương trán.", mean:"Giúp định thần, thanh nhiệt, thông lợi vùng đầu mặt.", combo:"• Phối Thái Dương, Hợp Cốc trị đau đầu." },
+        { id:"nh1", name:"Nghinh Hương (T)", mer:"Thủ Dương Minh Đại Trường (LI20)", pos:"Nằm ở rãnh mũi má, ngang điểm giữa cánh mũi bên trái.", treat:"• Nghẹt mũi, sổ mũi, viêm mũi dị ứng, viêm xoang.<br>• Liệt dây thần kinh VII ngoại biên (méo miệng).", tech:"Châm xiên hướng lên trên vào trong sâu 0,3 – 0,5 thốn.", warn:"⚠️ Tránh làm tổn thương mạch máu nhỏ vùng cánh mũi.", mean:"Nghinh là đón, Hương là mùi thơm — huyệt giúp khai thông khiếu mũi.", combo:"• Phối Ấn Đường, Hợp Cốc trị viêm xoang." }
+      ],
+      back: [
+        { id:"dc", name:"Đại Chùy", mer:"Mạch Đốc (GV14)", pos:"Chỗ lõm ngay dưới mỏm gai đốt sống cổ thứ 7 (C7).", treat:"• Cảm mạo, sốt cao, ho, hen suyễn.<br>• Đau cứng cổ vai gáy.", tech:"Châm hơi chếch lên trên sâu 0,5 – 0,8 thốn.", warn:"⚠️ Không châm quá sâu vào ống sống.", mean:"Huyệt hội của Mạch Đốc và 6 kinh Dương, giúp giải biểu, thanh nhiệt.", combo:"• Phối Khúc Trì, Hợp Cốc hạ sốt, giải cảm." },
+        { id:"th1", name:"Thận Du (T)", mer:"Túc Thái Dương Bàng Quang (BL23)", pos:"Dưới mỏm gai đốt sống thắt lưng 2 (L2) đo ngang ra bên trái 1,5 thốn.", treat:"• Đau mỏi thắt lưng, đau thần kinh tọa.<br>• Ù tai, tiểu đêm, suy giảm sinh lý.", tech:"Châm thẳng sâu 0,8 – 1,2 thốn hoặc cứu ngải.", warn:"⚠️ Không châm quá sâu chếch lên trên để tránh chạm vào thận.", mean:"Huyệt Bối Du của Thận, giúp bổ thận tráng dương, mạnh gân cốt.", combo:"• Phối Mệnh Môn, Ủy Trung trị đau thắt lưng." }
+      ],
+      arm: [
+        { id:"hc", name:"Hợp Cốc", mer:"Thủ Dương Minh Đại Trường (LI4)", pos:"Ở mu bàn tay, chỗ lõm giữa xương bàn tay thứ 1 và thứ 2 (hổ khẩu).", treat:"• Đau đầu, đau răng, đau họng, cảm cúm.<br>• Đau mỏi cổ vai gáy, liệt mặt.", tech:"Châm thẳng sâu 0,5 – 0,8 thốn.", warn:"⚠️ Chống chỉ định tuyệt đối cho phụ nữ có thai (gây co bóp tử cung).", mean:"Huyệt Nguyên của kinh Đại Trường, chủ trị các bệnh vùng đầu mặt cổ.", combo:"• Phối Thái Xung (Tứ Quan huyệt) giúp hành khí hoạt huyết toàn thân." },
+        { id:"nq", name:"Nội Quan", mer:"Thủ Quyết Âm Tâm Bào (PC6)", pos:"Mặt trong cẳng tay, từ nếp gấp cổ tay đo lên 2 thốn, nằm giữa 2 gân cơ gan tay lớn và bé.", treat:"• Buồn nôn, nôn mửa, say tàu xe, đau dạ dày.<br>• Hồi hộp, mất ngủ, đau tức ngực.", tech:"Châm thẳng sâu 0,5 – 0,8 thốn.", warn:"⚠️ Tránh châm trúng dây thần kinh giữa (gây tê giật ngón tay).", mean:"Huyệt Lạc của kinh Tâm Bào, thông với Mạch Âm Duy.", combo:"• Phối Túc Tam Lý, Trung Quản trị đau dạ dày, buồn nôn." }
+      ],
+      leg: [
+        { id:"ttl", name:"Túc Tam Lý", mer:"Túc Dương Minh Vị (ST36)", pos:"Từ hõm ngoài xương bánh chè (Độc Tỵ) đo thẳng xuống 3 thốn, cách mào xương chày 1 khoát ngón tay.", treat:"• Đau dạ dày, đầy bụng, ăn kém, tiêu chảy.<br>• Suy nhược cơ thể, nâng cao miễn dịch.", tech:"Châm thẳng sâu 1 – 1,5 thốn hoặc cứu ngải dưỡng sinh.", warn:"⚠️ Tránh châm quá sâu ra phía ngoài chạm dây thần kinh mác chung.", mean:"Huyệt Hợp của kinh Vị, một trong bốn huyệt tổng vùng bụng trên.", combo:"• Phối Trung Quản, Nội Quan điều trị mọi chứng bệnh tiêu hóa." }
+      ]
     };
 
-    let mode = "face", facing = "user", stream = null, focus = null, mod = null, vis = null, fAI = null, pAI = null, hAI = null;
-    const v = document.getElementById("v"), c = document.getElementById("c"), ctx = c.getContext("2d"), st = document.getElementById("st"), bdg = document.getElementById("bdg"), grd = document.getElementById("grd");
-    const g = (lm, i, w, h) => ({ x: (facing === "user" ? (1 - lm.at(i).x) : lm.at(i).x) * w, y: lm.at(i).y * h });
-    const dp = (id, lb, x, y) => { const isT = focus === id; ctx.beginPath(); ctx.arc(x, y, isT ? 10 : 5.5, 0, 6.28); ctx.fillStyle = isT ? "#ef4444" : "#facc15"; ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = "bold 12px Arial"; ctx.fillText(lb, x + 8, y + 4); };
-    const ln = (a, b, col) => { ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
+    let mode = "front", facing = "user", stream = null, focus = null, mod = null, vis = null, fAI = null, pAI = null, hAI = null;
+    const v = document.getElementById("v"), c = document.getElementById("c"), ctx = c.getContext("2d"), bdg = document.getElementById("bdg"), grd = document.getElementById("grd");
+    const modal = document.getElementById("modal"), sheet = document.getElementById("sheetBody");
+
+    function openCard(it) {
+      sheet.innerHTML = `
+        <div class="s-head">
+          <button class="s-close" onclick="document.getElementById('modal').style.display='none'">✕</button>
+          <div style="font-size:18px;font-weight:800">HUYỆT ${it.name.toUpperCase()}</div>
+          <div style="font-size:12px;color:#fde047;margin-top:2px">(${it.mer})</div>
+        </div>
+        <div class="tag" style="background:#991b1b">📍 Vị trí & Cách lấy huyệt</div>
+        <div class="sec">${it.pos}</div>
+        <div class="tag" style="background:#b45309">🩺 Chủ trị lâm sàng</div>
+        <div class="sec">${it.treat}</div>
+        <div class="tag" style="background:#15803d">🪡 Thủ thuật châm cứu / Day ấn</div>
+        <div class="sec">${it.tech}<div class="warn">${it.warn}</div></div>
+        <div class="tag" style="background:#6d28d9">📖 Ý nghĩa của huyệt</div>
+        <div class="sec">${it.mean}</div>
+        <div class="tag" style="background:#0369a1">🔗 Ví dụ phối huyệt</div>
+        <div class="sec">${it.combo}</div>
+      `;
+      modal.style.display = "flex";
+    }
+    modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
 
     function renderUI() {
       focus = null; grd.innerHTML = "";
       DB[mode].forEach(it => {
-        const b = document.createElement("button"); b.className = "btn"; b.textContent = it.at(1);
-        b.onclick = () => { focus = it.at(0); document.querySelectorAll(".btn").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); st.innerHTML = "🎯 <b>" + it.at(1) + ":</b> " + it.at(2); };
+        const b = document.createElement("button"); b.className = "btn";
+        b.innerHTML = `<span>${it.name}</span><span style="font-size:11px;color:#38bdf8">📖 Chi tiết</span>`;
+        b.onclick = () => {
+          focus = it.id;
+          document.querySelectorAll(".btn").forEach(x => x.classList.remove("sel"));
+          b.classList.add("sel");
+          openCard(it);
+        };
         grd.appendChild(b);
       });
     }
 
+    const g = (lm, i, w, h) => ({ x: (facing === "user" ? (1 - lm.at(i).x) : lm.at(i).x) * w, y: lm.at(i).y * h });
+    const dp = (id, lb, x, y) => { const isT = focus === id; ctx.beginPath(); ctx.arc(x, y, isT ? 10 : 5.5, 0, 6.28); ctx.fillStyle = isT ? "#ef4444" : "#facc15"; ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = "bold 12px Arial"; ctx.fillText(lb, x + 8, y + 4); };
+
     async function loadAI(m) {
       if (!mod) { mod = await import(CDN + "/vision_bundle.mjs"); vis = await mod.FilesetResolver.forVisionTasks(CDN + "/wasm"); }
-      if (m === "face" && !fAI) { bdg.textContent = "Nạp AI Mặt..."; fAI = await mod.FaceLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: BM + "face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate: "GPU" }, runningMode: "VIDEO", numFaces: 1 }); }
-      if (m !== "face" && !pAI) { bdg.textContent = "Nạp AI Thân..."; pAI = await mod.PoseLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: BM + "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate: "GPU" }, runningMode: "VIDEO", numPoses: 1 }); }
-      if (m === "arm" && !hAI) { bdg.textContent = "Nạp AI Tay..."; hAI = await mod.HandLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: BM + "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: "GPU" }, runningMode: "VIDEO", numHands: 1 }); }
+      if (m === "face" && !fAI) fAI = await mod.FaceLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: BM + "face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate: "GPU" }, runningMode: "VIDEO", numFaces: 1 });
+      if (m !== "face" && !pAI) pAI = await mod.PoseLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: BM + "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate: "GPU" }, runningMode: "VIDEO", numPoses: 1 });
+      if (m === "arm" && !hAI) hAI = await mod.HandLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: BM + "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: "GPU" }, runningMode: "VIDEO", numHands: 1 });
     }
 
     document.querySelectorAll(".tab").forEach(t => t.onclick = async () => {
@@ -82,44 +141,5 @@
     document.getElementById("bStart").onclick = async () => {
       if (stream) stream.getTracks().forEach(t => t.stop());
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
-      v.srcObject = stream; await v.play();
-      document.getElementById("bStart").style.display = "none";
-      v.classList.toggle("mir", facing === "user");
-      await loadAI(mode);
-      let last = -1;
-      function loop() {
-        if (v.currentTime !== last && v.videoWidth > 0) {
-          last = v.currentTime; c.width = v.videoWidth; c.height = v.videoHeight; ctx.clearRect(0, 0, c.width, c.height);
-          const w = c.width, h = c.height, now = performance.now();
-          if (mode === "face" && fAI) {
-            const r = fAI.detectForVideo(v, now);
-            if (r.faceLandmarks && r.faceLandmarks.length > 0) {
-              bdg.textContent = "✅ Huyệt Mặt"; const lm = r.faceLandmarks.at(0);
-              dp("an","Ấn Đường",g(lm,9,w,h).x,g(lm,9,w,h).y); dp("td1","Thái Dương",g(lm,127,w,h).x,g(lm,127,w,h).y); dp("td2","Thái Dương",g(lm,356,w,h).x,g(lm,356,w,h).y);
-              dp("nh1","Nghinh Hương",g(lm,98,w,h).x,g(lm,98,w,h).y); dp("nh2","Nghinh Hương",g(lm,327,w,h).x,g(lm,327,w,h).y); dp("nt","Nhân Trung",g(lm,164,w,h).x,g(lm,164,w,h).y);
-            } else bdg.textContent = "😊 Đưa mặt vào khung";
-          }
-          if (mode !== "face" && pAI) {
-            const r = pAI.detectForVideo(v, now);
-            if (r.landmarks && r.landmarks.length > 0) {
-              const lm = r.landmarks.at(0), sl = g(lm,11,w,h), sr = g(lm,12,w,h), hl = g(lm,23,w,h), hr = g(lm,24,w,h);
-              const top = {x:(sl.x+sr.x)/2,y:(sl.y+sr.y)/2}, bot = {x:(hl.x+hr.x)/2,y:(hl.y+hr.y)/2}, sp = {x:bot.x-top.x,y:bot.y-top.y}, sv = {x:sr.x-sl.x,y:sr.y-sl.y}, sw = Math.hypot(sv.x,sv.y)||1, ux = {x:sv.x/sw,y:sv.y/sw}, cun = sw/8;
-              if (mode === "front") { bdg.textContent = "✅ Ngực Bụng"; ln(top,bot,"#38bdf8"); dp("tdot","Thiên Đột",top.x,top.y); dp("dt","Đản Trung",top.x+sp.x*.28,top.y+sp.y*.28); dp("tq","Trung Quản",top.x+sp.x*.58,top.y+sp.y*.58); const nav={x:top.x+sp.x*.76,y:top.y+sp.y*.76}; dp("tx1","Thiên Xu",nav.x-ux.x*2*cun,nav.y-ux.y*2*cun); dp("tx2","Thiên Xu",nav.x+ux.x*2*cun,nav.y+ux.y*2*cun); dp("kh","Khí Hải",top.x+sp.x*.86,top.y+sp.y*.86); }
-              if (mode === "back") { bdg.textContent = "✅ Vùng Lưng"; ln(top,bot,"#22c55e"); dp("dc","Đại Chùy",top.x,top.y); dp("pd1","Phế Du",top.x+sp.x*.16-ux.x*1.5*cun,top.y+sp.y*.16-ux.y*1.5*cun); dp("pd2","Phế Du",top.x+sp.x*.16+ux.x*1.5*cun,top.y+sp.y*.16+ux.y*1.5*cun); dp("th1","Thận Du",top.x+sp.x*.82-ux.x*1.5*cun,top.y+sp.y*.82-ux.y*1.5*cun); dp("th2","Thận Du",top.x+sp.x*.82+ux.x*1.5*cun,top.y+sp.y*.82+ux.y*1.5*cun); dp("mm","Mệnh Môn",top.x+sp.x*.82,top.y+sp.y*.82); }
-              if (mode === "arm") { bdg.textContent = "✅ Chi Trên"; const el=g(lm,13,w,h), wr=g(lm,15,w,h); ln(sl,el,"#facc15"); ln(el,wr,"#facc15"); dp("kt","Khúc Trì",el.x,el.y); dp("nq","Nội Quan",wr.x+(el.x-wr.x)*.18,wr.y+(el.y-wr.y)*.18); }
-              if (mode === "leg") { bdg.textContent = "✅ Chi Dưới"; const kn=g(lm,25,w,h), ak=g(lm,27,w,h), ft=g(lm,31,w,h); ln(hl,kn,"#38bdf8"); ln(kn,ak,"#38bdf8"); ln(ak,ft,"#38bdf8"); dp("hh","Huyết Hải",kn.x+(hl.x-kn.x)*.15,kn.y+(hl.y-kn.y)*.15); dp("ttl","Túc Tam Lý",kn.x+(ak.x-kn.x)*.2,kn.y+(ak.y-kn.y)*.2); dp("tag","Tam Âm Giao",ak.x+(kn.x-ak.x)*.22,ak.y+(kn.y-ak.y)*.22); dp("tx","Thái Xung",ak.x+(ft.x-ak.x)*.45,ak.y+(ft.y-ak.y)*.45); }
-            }
-          }
-          if (mode === "arm" && hAI) { const rh = hAI.detectForVideo(v, now); if (rh.landmarks && rh.landmarks.length > 0) { const lm=rh.landmarks.at(0), p0=g(lm,0,w,h), p2=g(lm,2,w,h), p5=g(lm,5,w,h), p17=g(lm,17,w,h); dp("hc","Hợp Cốc",p2.x*.45+p5.x*.55,p2.y*.45+p5.y*.55); dp("lc","Lao Cung",(p0.x+p5.x+p17.x)/3,(p0.y+p5.y+p17.y)/3); dp("tm","Thần Môn",p0.x*.8+p17.x*.2,p0.y*.8+p17.y*.2); } }
-        }
-        requestAnimationFrame(loop);
-      }
-      loop();
-    };
-    document.getElementById("bCam").onclick = () => { facing = facing === "environment" ? "user" : "environment"; document.getElementById("bStart").click(); };
-    renderUI();
-  </script>
-</body>
-</html>
 
 
