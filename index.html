@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>Điện Châm Trị Liệu AR - Thanh Thành</title>
+  <title>Điện Châm Tương Tác AR - Thanh Thành</title>
   <style>
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     body{background:#090d16;color:#fff;font-family:-apple-system,sans-serif;margin:0;padding:8px;text-align:center}
@@ -13,9 +13,8 @@
     .tab.on{background:#0284c7;border-color:#38bdf8;color:#fff}
     .box{position:relative;width:100%;max-width:460px;margin:0 auto;aspect-ratio:3/4;background:#000;border:2px solid #38bdf8;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
     video,canvas{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
-    canvas{pointer-events:none}
     .mir{transform:scaleX(-1)}
-    .bdg{position:absolute;top:8px;left:8px;z-index:5;background:rgba(15,23,42,.85);color:#4ade80;padding:4px 8px;border-radius:6px;font-size:11.5px;font-weight:bold}
+    .bdg{position:absolute;top:8px;left:8px;z-index:5;background:rgba(15,23,42,.85);color:#4ade80;padding:4px 8px;border-radius:6px;font-size:11.5px;font-weight:bold;pointer-events:none}
     .info{max-width:460px;margin:8px auto;padding:10px;background:#131c2e;border-left:4px solid #facc15;border-radius:6px;font-size:12.5px;text-align:left;line-height:1.4}
     .grd{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:460px;margin:6px auto 15px}
     .btn{background:#1e293b;color:#e2e8f0;border:1px solid #334155;padding:9px;border-radius:6px;font-size:12px;text-align:left}
@@ -28,7 +27,7 @@
     <div style="color:#94a3b8;font-size:10px">51/15 Cao Thắng, P. Bàn Cờ, TP.HCM • MST: 0304100253</div>
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;max-width:460px;margin:0 auto">
-    <b style="color:#facc15;font-size:13.5px">⚡ PHÁC ĐỒ ĐIỆN CHÂM AR</b>
+    <b style="color:#facc15;font-size:13.5px">⚡ ĐIỆN CHÂM TƯƠNG TÁC AR</b>
     <button id="bCam" style="background:#f59e0b;border:none;padding:5px 10px;border-radius:12px;font-weight:bold;font-size:11.5px">🔄 Đổi Cam</button>
   </div>
   <div class="tabs">
@@ -50,42 +49,72 @@
 
     const DATA = {
       neck: {
-        summary: "<b>⚡ PHÁC ĐỒ CỔ VAI GÁY – TÊ TAY:</b><br>• <b>Dây Đỏ:</b> Đại Chùy (C7) ➔ Kiên Tỉnh (Giãn cơ vai gáy)<br>• <b>Dây Xanh:</b> Khúc Trì ➔ Hợp Cốc (Phục hồi dẫn truyền tay)<br><span style='color:#fca5a5;font-size:11px'>⚠️ Chống chỉ định: Người đặt máy tạo nhịp tim, phụ nữ mang thai.</span>",
+        summary: "👆 <b>Chạm trực tiếp vào Dây Đỏ, Dây Xanh hoặc chấm huyệt trên màn hình để xem giải thích:</b><br>• <span style='color:#f87171'><b>Dây Đỏ (Kênh 1):</b></span> Đại Chùy ➔ Kiên Tỉnh<br>• <span style='color:#38bdf8'><b>Dây Xanh (Kênh 2):</b></span> Khúc Trì ➔ Hợp Cốc",
+        redInfo: "🔴 <b>KÊNH 1 (DÂY ĐỎ — ĐIỀU TRỊ TẠI CHỖ VAI GÁY):</b><br>• <b>Cực Dương (+) tại Đại Chùy & Cực Âm (-) tại Kiên Tỉnh:</b> Tạo vòng xung điện tần số thấp giúp làm mềm khối cơ thang đang co cứng, giải phóng chèn ép rễ thần kinh cổ.",
+        blueInfo: "🔵 <b>KÊNH 2 (DÂY XANH — DẪN TRUYỀN KINH LẠC CÁNH TAY):</b><br>• <b>Cực Dương (+) tại Khúc Trì & Cực Âm (-) tại Hợp Cốc:</b> Kích thích dẫn truyền thần kinh ngoại vi xuống bàn tay, tăng tuần hoàn máu và giảm tê bì ngón tay.",
         pts: [
-          ["dc", "Đại Chùy (GV14)", "Dưới mỏm gai đốt sống cổ 7. Giải biểu, thông dương khí, giảm cứng cổ gáy."],
-          ["ktg", "Kiên Tỉnh (GB21)", "Điểm cao nhất đỉnh vai. Giãn cơ thang, giảm đau mỏi vai lan xuống tay."],
-          ["kt", "Khúc Trì (LI11)", "Đầu ngoài nếp gấp khuỷu tay. Thông kinh hoạt lạc, giảm đau tê cánh tay."],
-          ["hc", "Hợp Cốc (LI4)", "Kẽ xương bàn ngón 1-2. Giảm tê bì bàn tay, đau đầu cổ vai gáy."]
+          ["dc", "Đại Chùy (GV14)", "Huyệt gốc (Đầu dây Đỏ +): Dưới đốt sống cổ C7. Thông dương khí, giải co cứng cổ gáy."],
+          ["ktg", "Kiên Tỉnh (GB21)", "Huyệt ngọn (Đầu dây Đỏ -): Đỉnh vai. Giãn cơ vai gáy, giảm đau lan xuống cánh tay."],
+          ["kt", "Khúc Trì (LI11)", "Huyệt gốc (Đầu dây Xanh +): Đầu ngoài nếp khuỷu tay. Thông kinh lạc vùng cánh tay."],
+          ["hc", "Hợp Cốc (LI4)", "Huyệt ngọn (Đầu dây Xanh -): Kẽ ngón cái - trỏ. Trị tê bì bàn tay và đau mỏi vai gáy."]
         ]
       },
       knee: {
-        summary: "<b>🦵 PHÁC ĐỒ THOÁI HÓA KHỚP GỐI:</b><br>• <b>Dây Đỏ:</b> Huyết Hải ➔ Độc Tỵ (Giảm đau sưng quanh khớp gối)<br>• <b>Dây Xanh:</b> Túc Tam Lý ➔ Tam Âm Giao (Bổ khí huyết, mạnh gân cốt)<br><span style='color:#fca5a5;font-size:11px'>⚠️ Lưu ý: Không đặt điện cực trên vùng da khớp đang sưng nóng đỏ nhiễm trùng.</span>",
+        summary: "👆 <b>Chạm trực tiếp vào Dây Đỏ, Dây Xanh hoặc chấm huyệt trên màn hình để xem giải thích:</b><br>• <span style='color:#f87171'><b>Dây Đỏ (Kênh 1):</b></span> Huyết Hải ➔ Độc Tỵ<br>• <span style='color:#38bdf8'><b>Dây Xanh (Kênh 2):</b></span> Túc Tam Lý ➔ Tam Âm Giao",
+        redInfo: "🔴 <b>KÊNH 1 (DÂY ĐỎ — GIẢM ĐAU SƯNG QUANH KHỚP GỐI):</b><br>• <b>Cực Dương (+) tại Huyết Hải & Cực Âm (-) tại Độc Tỵ:</b> Tăng cường lưu thông dịch khớp và tuần hoàn tại chỗ, giảm đau nhức, cứng khớp gối khi vận động.",
+        blueInfo: "🔵 <b>KÊNH 2 (DÂY XANH — BỔ KHÍ HUYẾT, MẠNH GÂN CỐT):</b><br>• <b>Cực Dương (+) tại Túc Tam Lý & Cực Âm (-) tại Tam Âm Giao:</b> Kích thích nhóm cơ cẳng chân, bổ Can Tỳ Thận giúp nuôi dưỡng sụn khớp bền vững.",
         pts: [
-          ["hh", "Huyết Hải (SP10)", "Trên bờ trong xương bánh chè 2 thốn. Hoạt huyết hóa ứ, giảm đau khớp gối."],
-          ["dt", "Độc Tỵ (ST35)", "Hõm ngoài dưới xương bánh chè. Khu phong tán hàn, giảm sưng đau ổ khớp."],
-          ["ttl", "Túc Tam Lý (ST36)", "Dưới hõm gối ngoài 3 thốn. Bổ khí huyết, tăng sức mạnh cơ tứ đầu đùi."],
-          ["tag", "Tam Âm Giao (SP6)", "Trên mắt cá trong 3 thốn. Bổ Can Tỳ Thận, nuôi dưỡng gân xương."]
+          ["hh", "Huyết Hải (SP10)", "Huyệt gốc (Đầu dây Đỏ +): Trên bờ trong xương bánh chè 2 thốn. Hoạt huyết giảm đau gối."],
+          ["dt", "Độc Tỵ (ST35)", "Huyệt ngọn (Đầu dây Đỏ -): Hõm ngoài dưới xương bánh chè. Tiêu sưng, thông lợi ổ khớp."],
+          ["ttl", "Túc Tam Lý (ST36)", "Huyệt gốc (Đầu dây Xanh +): Dưới gối 3 thốn. Bổ khí huyết, tăng lực cơ chân."],
+          ["tag", "Tam Âm Giao (SP6)", "Huyệt ngọn (Đầu dây Xanh -): Trên mắt cá trong 3 thốn. Dưỡng gân cốt, giảm tê mỏi chân."]
         ]
       }
     };
 
-    let mode = "neck", facing = "environment", stream = null, focus = null, pAI = null;
+    let mode = "neck", facing = "environment", stream = null, focus = null, activeWire = null, pAI = null, hitList = [];
     const v = document.getElementById("v"), c = document.getElementById("c"), ctx = c.getContext("2d");
     const bdg = document.getElementById("bdg"), info = document.getElementById("info"), grd = document.getElementById("grd");
 
+    function selectItem(id) {
+      focus = id; activeWire = (id === "red" || id === "blue") ? id : null;
+      document.querySelectorAll(".btn").forEach(x => x.classList.remove("sel"));
+      const btn = document.getElementById("btn-" + id);
+      if (btn) btn.classList.add("sel");
+      if (id === "red") info.innerHTML = DATA[mode].redInfo;
+      else if (id === "blue") info.innerHTML = DATA[mode].blueInfo;
+      else {
+        const p = DATA[mode].pts.find(item => item.at(0) === id);
+        if (p) info.innerHTML = "🎯 <b>" + p.at(1) + ":</b> " + p.at(2);
+      }
+    }
+
     function renderUI() {
-      focus = null; grd.innerHTML = "";
+      focus = null; activeWire = null; grd.innerHTML = "";
       info.innerHTML = DATA[mode].summary;
       DATA[mode].pts.forEach(p => {
-        const b = document.createElement("button"); b.className = "btn"; b.textContent = "📍 " + p.at(1);
-        b.onclick = () => {
-          focus = p.at(0);
-          document.querySelectorAll(".btn").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
-          info.innerHTML = "🎯 <b>" + p.at(1) + ":</b> " + p.at(2);
-        };
+        const b = document.createElement("button"); b.className = "btn"; b.id = "btn-" + p.at(0); b.textContent = "📍 " + p.at(1);
+        b.onclick = () => selectItem(p.at(0));
         grd.appendChild(b);
       });
     }
+
+    // XỬ LÝ CHẠM TRỰC TIẾP LÊN MÀN HÌNH CAMERA (CHẠM DÂY HOẶC CHẠM HUYỆT)
+    c.addEventListener("pointerdown", (e) => {
+      if (hitList.length === 0) return;
+      const rect = c.getBoundingClientRect();
+      // Quy đổi tọa độ chạm từ màn hình về hệ tọa độ thực của Canvas (kể cả khi object-fit: cover cắt viền)
+      const scale = Math.max(rect.width / c.width, rect.height / c.height);
+      const offX = (rect.width - c.width * scale) / 2, offY = (rect.height - c.height * scale) / 2;
+      const cx = (e.clientX - rect.left - offX) / scale, cy = (e.clientY - rect.top - offY) / scale;
+
+      let best = null, minDist = 48; // Bán kính vùng chạm nhạy 48px cho ngón tay
+      hitList.forEach(h => {
+        const d = Math.hypot(cx - h.x, cy - h.y);
+        if (d < minDist) { minDist = d; best = h.id; }
+      });
+      if (best) selectItem(best);
+    });
 
     document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
       mode = t.dataset.m;
@@ -94,68 +123,34 @@
     });
 
     const g = (lm, i, w, h) => ({ x: (facing === "user" ? (1 - lm.at(i).x) : lm.at(i).x) * w, y: lm.at(i).y * h });
-    const dp = (id, lb, x, y) => {
+    const dp = (id, lb, x, y, pol) => {
+      hitList.push({ id, x, y });
       const isT = focus === id;
-      ctx.beginPath(); ctx.arc(x, y, isT ? 10 : 5.5, 0, 6.28);
-      ctx.fillStyle = isT ? "#ef4444" : "#facc15"; ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = "bold 12px Arial"; ctx.fillText(lb, x + 8, y + 4);
+      ctx.beginPath(); ctx.arc(x, y, isT ? 11 : 6.5, 0, 6.28);
+      ctx.fillStyle = isT ? "#facc15" : (pol === "+" ? "#ef4444" : "#38bdf8"); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 12px Arial"; ctx.fillText(lb + " (" + pol + ")", x + 9, y + 4);
     };
 
-    function wire(p1, p2, col) {
-      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p1.x, p1.y);
-      const mx = (p1.x + p2.x)/2, my = Math.max(p1.y, p2.y) + 35;
-      ctx.quadraticCurveTo(mx, my, p2.x, p2.y); ctx.stroke();
+    function wire(wireId, p1, p2, col) {
+      const isSel = activeWire === wireId;
+      const mx = (p1.x + p2.x)/2, my = Math.max(p1.y, p2.y) + 38;
+      // Lưu các điểm dọc theo sợi dây để người dùng chạm vào bất kỳ khúc nào trên dây cũng nhận diện được
+      hitList.push({ id: wireId, x: mx, y: my - 15 });
+      hitList.push({ id: wireId, x: (p1.x + mx)/2, y: (p1.y + my)/2 });
+      hitList.push({ id: wireId, x: (p2.x + mx)/2, y: (p2.y + my)/2 });
+
+      ctx.save();
+      ctx.strokeStyle = isSel ? "#facc15" : col;
+      ctx.lineWidth = isSel ? 5.5 : 3.2;
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.quadraticCurveTo(mx, my, p2.x, p2.y); ctx.stroke();
       const t = (Date.now()%1000)/1000, px = (1-t)*(1-t)*p1.x + 2*(1-t)*t*mx + t*t*p2.x, py = (1-t)*(1-t)*p1.y + 2*(1-t)*t*my + t*t*p2.y;
-      ctx.beginPath(); ctx.arc(px, py, 5, 0, 6.28); ctx.fillStyle = "#fff"; ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.arc(px, py, isSel ? 6.5 : 4.5, 0, 6.28); ctx.fillStyle = "#fff"; ctx.fill();
+      ctx.restore();
     }
 
     document.getElementById("bStart").onclick = async () => {
       try {
-        if (stream) stream.getTracks().forEach(t => t.stop());
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
-        v.srcObject = stream; await v.play();
-        document.getElementById("bStart").style.display = "none";
-        v.classList.toggle("mir", facing === "user");
-
-        if (!pAI) {
-          bdg.textContent = "Đang nạp AI Điện Châm...";
-          const mod = await import(CDN + "/vision_bundle.mjs");
-          const vis = await mod.FilesetResolver.forVisionTasks(CDN + "/wasm");
-          pAI = await mod.PoseLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: MODEL, delegate: "GPU" }, runningMode: "VIDEO", numPoses: 1 });
-        }
-
-        let last = -1;
-        function loop() {
-          if (v.currentTime !== last && v.videoWidth > 0) {
-            last = v.currentTime; c.width = v.videoWidth; c.height = v.videoHeight; ctx.clearRect(0, 0, c.width, c.height);
-            const w = c.width, h = c.height, r = pAI.detectForVideo(v, performance.now());
-            if (r.landmarks && r.landmarks.length > 0) {
-              const lm = r.landmarks.at(0), sl = g(lm,11,w,h), sr = g(lm,12,w,h), hl = g(lm,23,w,h);
-              const top = { x: (sl.x + sr.x)/2, y: (sl.y + sr.y)/2 };
-              if (mode === "neck") {
-                bdg.textContent = "⚡ Điện Châm: Cổ Vai Gáy";
-                const el = g(lm,13,w,h), wr = g(lm,15,w,h), kt = { x: (sl.x + top.x)/2, y: (sl.y + top.y)/2 - 8 };
-                const hc = { x: wr.x + (wr.x - el.x)*0.25, y: wr.y + (wr.y - el.y)*0.25 };
-                dp("dc","Đại Chùy",top.x,top.y); dp("ktg","Kiên Tỉnh",kt.x,kt.y); dp("kt","Khúc Trì",el.x,el.y); dp("hc","Hợp Cốc",hc.x,hc.y);
-                wire(top, kt, "#ef4444"); wire(el, hc, "#38bdf8");
-              } else {
-                bdg.textContent = "🦵 Điện Châm: Khớp Gối";
-                const kn = g(lm,25,w,h), ak = g(lm,27,w,h);
-                const hh = { x: kn.x+(hl.x-kn.x)*0.15-10, y: kn.y+(hl.y-kn.y)*0.15 }, dt = { x: kn.x+10, y: kn.y+6 };
-                const ttl = { x: kn.x+(ak.x-kn.x)*0.20+8, y: kn.y+(ak.y-kn.y)*0.20 }, tag = { x: ak.x+(kn.x-ak.x)*0.22-8, y: ak.y+(kn.y-ak.y)*0.22 };
-                dp("hh","Huyết Hải",hh.x,hh.y); dp("dt","Độc Tỵ",dt.x,dt.y); dp("ttl","Túc Tam Lý",ttl.x,ttl.y); dp("tag","Tam Âm Giao",tag.x,tag.y);
-                wire(hh, dt, "#ef4444"); wire(ttl, tag, "#38bdf8");
-              }
-            } else bdg.textContent = "🔍 Đưa vùng vai hoặc chân vào khung";
-          }
-          requestAnimationFrame(loop);
-        }
-        loop();
-      } catch (e) { bdg.textContent = "Lỗi: " + e.message; }
-    };
-
-    document.getElementById("bCam").onclick = () => { facing = facing === "environment" ? "user" : "environment"; document.getElementById("bStart").click(); };
-    renderUI();
   </script>
 </body>
 </html>
