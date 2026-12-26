@@ -81,7 +81,7 @@
     }
 
     function renderElectroUI() {
-      grd.innerHTML = `<button class="btn ${electroType==='neck'?'sel':''}" id="elNeck">⚡ Vai Gáy – Tê Tay</button><button class="btn ${electroType==='knee'?'sel':''}" id="elKnee">🦵 Thoái Hóa Khớp Gối</button><div style="grid-column:1/-1;background:#1e293b;padding:10px;border-radius:8px;border-left:4px solid #facc15;text-align:left;font-size:12px;line-height:1.4">${electroType==='neck'?`<b style="color:#facc15">PHÁC ĐỒ VAI GÁY – TÊ TAY:</b><br>• <b>Dây Đỏ:</b> Đại Chùy ➔ Kiên Tỉnh (Giãn cơ vai gáy)<br>• <b>Dây Xanh:</b> Khúc Trì ➔ Hợp Cốc (Giảm tê bì tay)`:`<b style="color:#facc15">PHÁC ĐỒ THOÁI HÓA KHỚP GỐI:</b><br>• <b>Dây Đỏ:</b> Huyết Hải ➔ Độc Tỵ (Giảm đau sưng quanh khớp gối)<br>• <b>Dây Xanh:</b> Túc Tam Lý ➔ Tam Âm Giao (Bổ khí huyết, mạnh gân cốt)`}<br><span style="color:#fca5a5;font-size:11px">⚠️ Chống chỉ định: Người mang máy tạo nhịp tim, vùng da đang nhiễm trùng.</span></div>`;
+      grd.innerHTML = `<button class="btn ${electroType==='neck'?'sel':''}" id="elNeck">⚡ Vai Gáy – Tê Tay</button><button class="btn ${electroType==='knee'?'sel':''}" id="elKnee">🦵 Thoái Hóa Khớp Gối</button><div style="grid-column:1/-1;background:#1e293b;padding:10px;border-radius:8px;border-left:4px solid #facc15;text-align:left;font-size:12px;line-height:1.4">${electroType==='neck'?`<b style="color:#facc15">PHÁC ĐỒ VAI GÁY – TÊ TAY:</b><br>• <b>Dây Đỏ:</b> Đại Chùy ➔ Kiên Tỉnh<br>• <b>Dây Xanh:</b> Khúc Trì ➔ Hợp Cốc`:`<b style="color:#facc15">PHÁC ĐỒ THOÁI HÓA KHỚP GỐI:</b><br>• <b>Dây Đỏ:</b> Huyết Hải ➔ Độc Tỵ<br>• <b>Dây Xanh:</b> Túc Tam Lý ➔ Tam Âm Giao`}<br><span style="color:#fca5a5;font-size:11px">⚠️ Chống chỉ định: Người mang máy tạo nhịp tim, vùng da nhiễm trùng.</span></div>`;
       document.getElementById("elNeck").onclick = () => { electroType = "neck"; renderElectroUI(); };
       document.getElementById("elKnee").onclick = () => { electroType = "knee"; renderElectroUI(); };
     }
@@ -101,7 +101,7 @@
       if (!mod) { mod = await import(CDN + "/vision_bundle.mjs"); vis = await mod.FilesetResolver.forVisionTasks(CDN + "/wasm"); }
       if (m === "face" && !fAI) fAI = await mod.FaceLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: BM + "face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate: "GPU" }, runningMode: "VIDEO", numFaces: 1 });
       if (m !== "face" && !pAI) pAI = await mod.PoseLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: BM + "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate: "GPU" }, runningMode: "VIDEO", numPoses: 1 });
-      if ((m === "arm" || m === "electro") && !hAI) hAI = await mod.HandLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: BM + "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: "GPU" }, runningMode: "VIDEO", numHands: 1 });
+      if (m === "arm" && !hAI) hAI = await mod.HandLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: BM + "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: "GPU" }, runningMode: "VIDEO", numHands: 1 });
     }
 
     document.querySelectorAll(".tab").forEach(t => t.onclick = async () => {
@@ -112,6 +112,7 @@
 
     document.getElementById("bStart").onclick = async () => {
       if (stream) stream.getTracks().forEach(t => t.stop());
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
   </script>
 </body>
 </html>
