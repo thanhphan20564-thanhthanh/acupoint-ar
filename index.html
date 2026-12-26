@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>Bách Khoa 25 Huyệt Đạo AR</title>
+  <title>Bách Khoa Huyệt Đạo AR - Thanh Thành</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script src="data.js"></script>
   <style>
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     body{background:#090d16;color:#fff;font-family:-apple-system,sans-serif;margin:0;padding:8px;text-align:center}
     .brand{max-width:460px;margin:0 auto 6px;padding:6px 10px;background:#1e293b;border:1px solid #334155;border-radius:8px;text-align:left}
-    .tabs{display:flex;gap:4px;max-width:460px;margin:6px auto;background:#1e293b;padding:4px;border-radius:8px}
-    .tab{flex:1;padding:8px 2px;border:none;border-radius:6px;background:transparent;color:#94a3b8;font-weight:bold;font-size:11.5px}
+    .tabs{display:flex;gap:3px;max-width:460px;margin:6px auto;background:#1e293b;padding:4px;border-radius:8px;overflow-x:auto}
+    .tab{flex:1;white-space:nowrap;padding:8px 4px;border:none;border-radius:6px;background:transparent;color:#94a3b8;font-weight:bold;font-size:11px}
     .tab.on{background:#0284c7;color:#fff}
     .box{position:relative;width:100%;max-width:460px;margin:0 auto;aspect-ratio:3/4;background:#000;border:2px solid #38bdf8;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
     video,canvas{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
@@ -35,11 +37,11 @@
     <div style="color:#94a3b8;font-size:10px">51/15 Cao Thắng, P. Bàn Cờ, TP.HCM • MST: 0304100253</div>
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;max-width:460px;margin:0 auto">
-    <b style="color:#f8fafc;font-size:13.5px">🧬 BÁCH KHOA 25 HUYỆT ĐẠO AR</b>
+    <b style="color:#f8fafc;font-size:13.5px">🧬 BÁCH KHOA HUYỆT ĐẠO AR</b>
     <button id="bCam" style="background:#f59e0b;border:none;padding:5px 10px;border-radius:12px;font-weight:bold;font-size:11.5px">🔄 Đổi Cam</button>
   </div>
   <div class="tabs">
-    <button class="tab on" data-m="front">🫁 Ngực Bụng</button>
+    <button class="tab on" data-m="front">🫁 Bụng</button>
     <button class="tab" data-m="face">😊 Mặt</button>
     <button class="tab" data-m="back">🧍 Lưng</button>
     <button class="tab" data-m="arm">💪 Tay</button>
@@ -59,7 +61,7 @@
     const CDN = atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVkaWFwaXBlL3Rhc2tzLXZpc2lvbkAwLjEwLjE0");
     const BM = atob("aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL21lZGlhcGlwZS1tb2RlbHMv");
     const DB = window.ACUPOINT_DB || {};
-    let mode = "front", facing = "user", stream = null, focus = null, mod = null, vis = null, fAI = null, pAI = null, hAI = null;
+    let mode = "front", facing = "user", stream = null, focus = null, electroType = "neck", mod = null, vis = null, fAI = null, pAI = null, hAI = null;
     const v = document.getElementById("v"), c = document.getElementById("c"), ctx = c.getContext("2d"), bdg = document.getElementById("bdg"), grd = document.getElementById("grd"), modal = document.getElementById("modal"), sheet = document.getElementById("sheetBody");
 
     function openCard(it) {
@@ -78,87 +80,38 @@
       });
     }
 
+    function renderElectroUI() {
+      grd.innerHTML = `<button class="btn ${electroType==='neck'?'sel':''}" id="elNeck">⚡ Vai Gáy – Tê Tay</button><button class="btn ${electroType==='knee'?'sel':''}" id="elKnee">🦵 Thoái Hóa Khớp Gối</button><div style="grid-column:1/-1;background:#1e293b;padding:10px;border-radius:8px;border-left:4px solid #facc15;text-align:left;font-size:12px;line-height:1.4">${electroType==='neck'?`<b style="color:#facc15">PHÁC ĐỒ VAI GÁY – TÊ TAY:</b><br>• <b>Dây Đỏ:</b> Đại Chùy ➔ Kiên Tỉnh (Giãn cơ vai gáy)<br>• <b>Dây Xanh:</b> Khúc Trì ➔ Hợp Cốc (Giảm tê bì tay)`:`<b style="color:#facc15">PHÁC ĐỒ THOÁI HÓA KHỚP GỐI:</b><br>• <b>Dây Đỏ:</b> Huyết Hải ➔ Độc Tỵ (Giảm đau sưng quanh khớp gối)<br>• <b>Dây Xanh:</b> Túc Tam Lý ➔ Tam Âm Giao (Bổ khí huyết, mạnh gân cốt)`}<br><span style="color:#fca5a5;font-size:11px">⚠️ Chống chỉ định: Người mang máy tạo nhịp tim, vùng da đang nhiễm trùng.</span></div>`;
+      document.getElementById("elNeck").onclick = () => { electroType = "neck"; renderElectroUI(); };
+      document.getElementById("elKnee").onclick = () => { electroType = "knee"; renderElectroUI(); };
+    }
+
     const g = (lm, i, w, h) => ({ x: (facing === "user" ? (1 - lm.at(i).x) : lm.at(i).x) * w, y: lm.at(i).y * h });
     const dp = (id, lb, x, y) => { const isT = focus === id; ctx.beginPath(); ctx.arc(x, y, isT ? 10 : 5, 0, 6.28); ctx.fillStyle = isT ? "#ef4444" : "#facc15"; ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = "bold 11.5px Arial"; ctx.fillText(lb, x + 7, y + 4); };
 
-        async function loadAI(m) {
+    function drawWire(p1, p2, col) {
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p1.x, p1.y);
+      const mx = (p1.x + p2.x)/2, my = Math.max(p1.y, p2.y) + 35;
+      ctx.quadraticCurveTo(mx, my, p2.x, p2.y); ctx.stroke();
+      const t = (Date.now() % 1000) / 1000, px = (1-t)*(1-t)*p1.x + 2*(1-t)*t*mx + t*t*p2.x, py = (1-t)*(1-t)*p1.y + 2*(1-t)*t*my + t*t*p2.y;
+      ctx.beginPath(); ctx.arc(px, py, 5, 0, 6.28); ctx.fillStyle = "#fff"; ctx.fill(); ctx.restore();
+    }
+
+    async function loadAI(m) {
       if (!mod) { mod = await import(CDN + "/vision_bundle.mjs"); vis = await mod.FilesetResolver.forVisionTasks(CDN + "/wasm"); }
       if (m === "face" && !fAI) fAI = await mod.FaceLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: BM + "face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate: "GPU" }, runningMode: "VIDEO", numFaces: 1 });
       if (m !== "face" && !pAI) pAI = await mod.PoseLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: BM + "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate: "GPU" }, runningMode: "VIDEO", numPoses: 1 });
       if ((m === "arm" || m === "electro") && !hAI) hAI = await mod.HandLandmarker.createFromOptions(vis, { baseOptions: { modelAssetPath: BM + "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: "GPU" }, runningMode: "VIDEO", numHands: 1 });
     }
 
-    function drawElectroWire(p1, p2, color) {
-      ctx.save();
-      ctx.strokeStyle = color; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(p1.x, p1.y);
-      const midX = (p1.x + p2.x) / 2, midY = Math.max(p1.y, p2.y) + 35; // Tạo độ võng tự nhiên của dây điện cực
-      ctx.quadraticCurveTo(midX, midY, p2.x, p2.y); ctx.stroke();
-      // Hiệu ứng hạt xung điện chạy dọc theo dây
-      const t = (Date.now() % 1000) / 1000;
-      const px = (1-t)*(1-t)*p1.x + 2*(1-t)*t*midX + t*t*p2.x;
-      const py = (1-t)*(1-t)*p1.y + 2*(1-t)*t*midY + t*t*p2.y;
-      ctx.beginPath(); ctx.arc(px, py, 5, 0, 6.28); ctx.fillStyle = "#fff"; ctx.fill();
-      ctx.restore();
-    }
-
     document.querySelectorAll(".tab").forEach(t => t.onclick = async () => {
       mode = t.dataset.m; document.querySelectorAll(".tab").forEach(x => x.classList.remove("on")); t.classList.add("on");
-      if (mode === "electro") {
-        grd.innerHTML = `<div style="grid-column:1/-1;background:#1e293b;padding:10px;border-radius:8px;border-left:4px solid #facc15;text-align:left;font-size:12.5px;line-height:1.4">
-          <b style="color:#facc15">⚡ PHÁC ĐỒ ĐIỆN CHÂM VAI GÁY – TÊ TAY</b><br>
-          • <b>Kênh 1 (Dây Đỏ):</b> Đại Chùy (C7) ➔ Kiên Tỉnh (Vai đau)<br>
-          • <b>Kênh 2 (Dây Xanh):</b> Khúc Trì (Khuỷu) ➔ Hợp Cốc (Bàn tay tê)<br>
-          <span style="color:#fca5a5;font-size:11.5px">⚠️ Lưu ý: Không mắc dây bắt chéo qua vùng tim; chống chỉ định cho người đặt máy tạo nhịp tim.</span>
-        </div>`;
-      } else renderUI();
+      if (mode === "electro") renderElectroUI(); else renderUI();
       await loadAI(mode);
     });
+
     document.getElementById("bStart").onclick = async () => {
       if (stream) stream.getTracks().forEach(t => t.stop());
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
-      v.srcObject = stream; await v.play(); document.getElementById("bStart").style.display = "none"; v.classList.toggle("mir", facing === "user");
-      await loadAI(mode);
-      let last = -1;
-      function loop() {
-        if (v.currentTime !== last && v.videoWidth > 0) {
-          last = v.currentTime; c.width = v.videoWidth; c.height = v.videoHeight; ctx.clearRect(0, 0, c.width, c.height);
-          const w = c.width, h = c.height, now = performance.now();
-          if (mode === "face" && fAI) {
-            const r = fAI.detectForVideo(v, now);
-            if (r.faceLandmarks && r.faceLandmarks.length > 0) {
-              bdg.textContent = "✅ 5 Huyệt Mặt"; const lm = r.faceLandmarks.at(0);
-              dp("an","Ấn Đường",g(lm,9,w,h).x,g(lm,9,w,h).y); dp("td1","Thái Dương",g(lm,127,w,h).x,g(lm,127,w,h).y); dp("td2","Thái Dương",g(lm,356,w,h).x,g(lm,356,w,h).y); dp("nh1","Nghinh Hương",g(lm,98,w,h).x,g(lm,98,w,h).y); dp("nt","Nhân Trung",g(lm,164,w,h).x,g(lm,164,w,h).y);
-            }
-          }
-          if (mode !== "face" && pAI) {
-            const r = pAI.detectForVideo(v, now);
-            if (r.landmarks && r.landmarks.length > 0) {
-              const lm = r.landmarks.at(0), sl = g(lm,11,w,h), sr = g(lm,12,w,h), hl = g(lm,23,w,h), hr = g(lm,24,w,h);
-              const top = {x:(sl.x+sr.x)/2,y:(sl.y+sr.y)/2}, bot = {x:(hl.x+hr.x)/2,y:(hl.y+hr.y)/2}, sp = {x:bot.x-top.x,y:bot.y-top.y}, sv = {x:sr.x-sl.x,y:sr.y-sl.y}, sw = Math.hypot(sv.x,sv.y)||1, ux = {x:sv.x/sw,y:sv.y/sw}, cun = sw/8;
-              if (mode === "front") { bdg.textContent = "✅ 7 Huyệt Ngực Bụng"; dp("tp1","Trung Phủ",top.x+sp.x*.09+ux.x*3.2*cun,top.y+sp.y*.09+ux.y*3.2*cun); dp("tp2","Trung Phủ",top.x+sp.x*.09-ux.x*3.2*cun,top.y+sp.y*.09-ux.y*3.2*cun); dp("tdot","Thiên Đột",top.x,top.y); dp("dt","Đản Trung",top.x+sp.x*.28,top.y+sp.y*.28); dp("tq","Trung Quản",top.x+sp.x*.58,top.y+sp.y*.58); dp("tx1","Thiên Xu",top.x+sp.x*.76+ux.x*2*cun,top.y+sp.y*.76+ux.y*2*cun); dp("kh","Khí Hải",top.x+sp.x*.86,top.y+sp.y*.86); }
-              if (mode === "back") {  bdg.textContent = "✅ 7 Huyệt Cổ Vai Lưng"; dp("ptri","Phong Trì",top.x - ux.x*1.2*cun, top.y - sp.y*0.14); dp("ktg","Kiên Tỉnh",(sl.x+top.x)/2, (sl.y+top.y)/2 - 8); dp("dc","Đại Chùy",top.x,top.y); dp("pd1","Phế Du",top.x+sp.x*.16-ux.x*1.5*cun,top.y+sp.y*.16-ux.y*1.5*cun); dp("tam1","Tâm Du",top.x+sp.x*.28-ux.x*1.5*cun,top.y+sp.y*.28-ux.y*1.5*cun); dp("th1","Thận Du",top.x+sp.x*.82-ux.x*1.5*cun,top.y+sp.y*.82-ux.y*1.5*cun); dp("mm","Mệnh Môn",top.x+sp.x*.82,top.y+sp.y*.82);}
-              if (mode === "arm") { bdg.textContent = "✅ 5 Huyệt Tay"; const el=g(lm,13,w,h), wr=g(lm,15,w,h); dp("kt","Khúc Trì",el.x,el.y); dp("nq","Nội Quan",wr.x+(el.x-wr.x)*.18,wr.y+(el.y-wr.y)*.18); }
-              if (mode === "leg") { bdg.textContent = "✅ 4 Huyệt Chân"; const kn=g(lm,25,w,h), ak=g(lm,27,w,h), ft=g(lm,31,w,h); dp("hh","Huyết Hải",kn.x+(hl.x-kn.x)*.15,kn.y+(hl.y-kn.y)*.15); dp("ttl","Túc Tam Lý",kn.x+(ak.x-kn.x)*.2,kn.y+(ak.y-kn.y)*.2); dp("tag","Tam Âm Giao",ak.x+(kn.x-ak.x)*.22,ak.y+(kn.y-ak.y)*.22); dp("tx","Thái Xung",ak.x+(ft.x-ak.x)*.45,ak.y+(ft.y-ak.y)*.45); }
-              if (mode === "electro") {
-                bdg.textContent = "⚡ Đang mô phỏng Điện Châm";
-                const el=g(lm,13,w,h), wr=g(lm,15,w,h), kt={x:(sl.x+top.x)/2, y:(sl.y+top.y)/2 - 8};
-                dp("dc","Đại Chùy",top.x,top.y); dp("ktg","Kiên Tỉnh",kt.x,kt.y); dp("kt","Khúc Trì",el.x,el.y);
-                drawElectroWire(top, kt, "#ef4444"); // Kênh 1: Dây Đỏ (Đại Chùy - Kiên Tỉnh)
-                const hcEst = {x: wr.x + (wr.x - el.x)*0.25, y: wr.y + (wr.y - el.y)*0.25};
-                dp("hc","Hợp Cốc",hcEst.x,hcEst.y);
-                drawElectroWire(el, hcEst, "#38bdf8"); // Kênh 2: Dây Xanh (Khúc Trì - Hợp Cốc)
-              }
-            }
-          }
-          if (mode === "arm" && hAI) { const rh = hAI.detectForVideo(v, now); if (rh.landmarks && rh.landmarks.length > 0) { const lm=rh.landmarks.at(0), p0=g(lm,0,w,h), p2=g(lm,2,w,h), p5=g(lm,5,w,h), p17=g(lm,17,w,h); dp("hc","Hợp Cốc",p2.x*.45+p5.x*.55,p2.y*.45+p5.y*.55); dp("lc","Lao Cung",(p0.x+p5.x+p17.x)/3,(p0.y+p5.y+p17.y)/3); dp("tm","Thần Môn",p0.x*.8+p17.x*.2,p0.y*.8+p17.y*.2); } }
-        }
-        requestAnimationFrame(loop);
-      }
-      loop();
-    };
-    document.getElementById("bCam").onclick = () => { facing = facing === "environment" ? "user" : "environment"; document.getElementById("bStart").click(); };
-    renderUI();
   </script>
 </body>
 </html>
