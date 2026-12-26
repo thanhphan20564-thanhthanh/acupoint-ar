@@ -56,7 +56,6 @@
   </div>
   <div class="grd" id="grd"></div>
   <div class="modal" id="modal"><div class="sheet" id="sheetBody"></div></div>
-
   <script type="module">
     const CDN = atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVkaWFwaXBlL3Rhc2tzLXZpc2lvbkAwLjEwLjE0");
     const BM = atob("aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL21lZGlhcGlwZS1tb2RlbHMv");
@@ -109,11 +108,54 @@
       if (mode === "electro") renderElectroUI(); else renderUI();
       await loadAI(mode);
     });
-
     document.getElementById("bStart").onclick = async () => {
       if (stream) stream.getTracks().forEach(t => t.stop());
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
+      v.srcObject = stream; await v.play(); document.getElementById("bStart").style.display = "none"; v.classList.toggle("mir", facing === "user");
+      await loadAI(mode);
+      let last = -1;
+      function loop() {
+        if (v.currentTime !== last && v.videoWidth > 0) {
+          last = v.currentTime; c.width = v.videoWidth; c.height = v.videoHeight; ctx.clearRect(0, 0, c.width, c.height);
+          const w = c.width, h = c.height, now = performance.now();
+          if (mode === "face" && fAI) {
+            const r = fAI.detectForVideo(v, now);
+            if (r.faceLandmarks && r.faceLandmarks.length > 0) {
+              bdg.textContent = "✅ Huyệt Vùng Mặt"; const lm = r.faceLandmarks.at(0);
+              dp("an","Ấn Đường",g(lm,9,w,h).x,g(lm,9,w,h).y); dp("td1","Thái Dương",g(lm,127,w,h).x,g(lm,127,w,h).y); dp("td2","Thái Dương",g(lm,356,w,h).x,g(lm,356,w,h).y); dp("nh1","Nghinh Hương",g(lm,98,w,h).x,g(lm,98,w,h).y); dp("nt","Nhân Trung",g(lm,164,w,h).x,g(lm,164,w,h).y);
+            }
+          }
+          if (mode !== "face" && pAI) {
+            const r = pAI.detectForVideo(v, now);
+            if (r.landmarks && r.landmarks.length > 0) {
+              const lm = r.landmarks.at(0), sl = g(lm,11,w,h), sr = g(lm,12,w,h), hl = g(lm,23,w,h), hr = g(lm,24,w,h);
+              const top = {x:(sl.x+sr.x)/2,y:(sl.y+sr.y)/2}, bot = {x:(hl.x+hr.x)/2,y:(hl.y+hr.y)/2}, sp = {x:bot.x-top.x,y:bot.y-top.y}, sv = {x:sr.x-sl.x,y:sr.y-sl.y}, sw = Math.hypot(sv.x,sv.y)||1, ux = {x:sv.x/sw,y:sv.y/sw}, cun = sw/8;
+              if (mode === "front") { bdg.textContent = "✅ Huyệt Ngực Bụng"; dp("tp1","Trung Phủ",top.x+sp.x*.09+ux.x*3.2*cun,top.y+sp.y*.09+ux.y*3.2*cun); dp("tp2","Trung Phủ",top.x+sp.x*.09-ux.x*3.2*cun,top.y+sp.y*.09-ux.y*3.2*cun); dp("tdot","Thiên Đột",top.x,top.y); dp("dt","Đản Trung",top.x+sp.x*.28,top.y+sp.y*.28); dp("tq","Trung Quản",top.x+sp.x*.58,top.y+sp.y*.58); dp("tx1","Thiên Xu",top.x+sp.x*.76+ux.x*2*cun,top.y+sp.y*.76+ux.y*2*cun); dp("kh","Khí Hải",top.x+sp.x*.86,top.y+sp.y*.86); }
+              if (mode === "back") { bdg.textContent = "✅ Huyệt Cổ Vai Lưng"; dp("ptri","Phong Trì",top.x-ux.x*1.2*cun,top.y-sp.y*.14); dp("ktg","Kiên Tỉnh",(sl.x+top.x)/2,(sl.y+top.y)/2-8); dp("dc","Đại Chùy",top.x,top.y); dp("pd1","Phế Du",top.x+sp.x*.16-ux.x*1.5*cun,top.y+sp.y*.16-ux.y*1.5*cun); dp("tam1","Tâm Du",top.x+sp.x*.28-ux.x*1.5*cun,top.y+sp.y*.28-ux.y*1.5*cun); dp("th1","Thận Du",top.x+sp.x*.82-ux.x*1.5*cun,top.y+sp.y*.82-ux.y*1.5*cun); dp("mm","Mệnh Môn",top.x+sp.x*.82,top.y+sp.y*.82); }
+              if (mode === "arm") { bdg.textContent = "✅ Huyệt Tay"; const el=g(lm,13,w,h), wr=g(lm,15,w,h); dp("kt","Khúc Trì",el.x,el.y); dp("nq","Nội Quan",wr.x+(el.x-wr.x)*.18,wr.y+(el.y-wr.y)*.18); }
+              if (mode === "leg") { bdg.textContent = "✅ Huyệt Chân"; const kn=g(lm,25,w,h), ak=g(lm,27,w,h), ft=g(lm,31,w,h); dp("hh","Huyết Hải",kn.x+(hl.x-kn.x)*.15,kn.y+(hl.y-kn.y)*.15); dp("ttl","Túc Tam Lý",kn.x+(ak.x-kn.x)*.2,kn.y+(ak.y-kn.y)*.2); dp("tag","Tam Âm Giao",ak.x+(kn.x-ak.x)*.22,ak.y+(kn.y-ak.y)*.22); dp("tx","Thái Xung",ak.x+(ft.x-ak.x)*.45,ak.y+(ft.y-ak.y)*.45); }
+              if (mode === "electro") {
+                if (electroType === "neck") {
+                  bdg.textContent = "⚡ Điện Châm: Vai Gáy - Tay"; const el=g(lm,13,w,h), wr=g(lm,15,w,h), kt={x:(sl.x+top.x)/2,y:(sl.y+top.y)/2-8};
+                  dp("dc","Đại Chùy",top.x,top.y); dp("ktg","Kiên Tỉnh",kt.x,kt.y); dp("kt","Khúc Trì",el.x,el.y); drawWire(top,kt,"#ef4444");
+                  const hc={x:wr.x+(wr.x-el.x)*.25,y:wr.y+(wr.y-el.y)*.25}; dp("hc","Hợp Cốc",hc.x,hc.y); drawWire(el,hc,"#38bdf8");
+                } else {
+                  bdg.textContent = "🦵 Điện Châm: Khớp Gối"; const kn=g(lm,25,w,h), ak=g(lm,27,w,h);
+                  const hh={x:kn.x+(hl.x-kn.x)*.15-10,y:kn.y+(hl.y-kn.y)*.15}, dt={x:kn.x+10,y:kn.y+6}, ttl={x:kn.x+(ak.x-kn.x)*.2+8,y:kn.y+(ak.y-kn.y)*.2}, tag={x:ak.x+(kn.x-ak.x)*.22-8,y:ak.y+(kn.y-ak.y)*.22};
+                  dp("hh","Huyết Hải",hh.x,hh.y); dp("dt","Độc Tỵ",dt.x,dt.y); dp("ttl","Túc Tam Lý",ttl.x,ttl.y); dp("tag","Tam Âm Giao",tag.x,tag.y);
+                  drawWire(hh,dt,"#ef4444"); drawWire(ttl,tag,"#38bdf8");
+                }
+              }
+            }
+          }
+          if (mode === "arm" && hAI) { const rh = hAI.detectForVideo(v, now); if (rh.landmarks && rh.landmarks.length > 0) { const lm=rh.landmarks.at(0), p0=g(lm,0,w,h), p2=g(lm,2,w,h), p5=g(lm,5,w,h), p17=g(lm,17,w,h); dp("hc","Hợp Cốc",p2.x*.45+p5.x*.55,p2.y*.45+p5.y*.55); dp("lc","Lao Cung",(p0.x+p5.x+p17.x)/3,(p0.y+p5.y+p17.y)/3); dp("tm","Thần Môn",p0.x*.8+p17.x*.2,p0.y*.8+p17.y*.2); } }
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    };
+    document.getElementById("bCam").onclick = () => { facing = facing === "environment" ? "user" : "environment"; document.getElementById("bStart").click(); };
+    renderUI();
   </script>
 </body>
 </html>
-
